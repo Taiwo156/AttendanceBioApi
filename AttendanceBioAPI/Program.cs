@@ -1,26 +1,51 @@
-using AttendanceBioAPI.Services;
 using AttendanceBioApi.Data;
+using AttendanceBioApi.Data.Database;
+using AttendanceBioApi.Swagger;
+using AttendanceBioAPI.Data.Auth;
+using AttendanceBioAPI.Data.Common.Filtering;
+using AttendanceBioAPI.Data.Helpers;
+using AttendanceBioAPI.Data.Interfaces;
+using AttendanceBioAPI.Data.Repo;
+using AttendanceBioAPI.Hubs;
 using AttendanceBioAPI.Service;
 using AttendanceBioAPI.Service.Auth;
 using AttendanceBioAPI.Service.Biometric;
 using AttendanceBioAPI.Service.Helpers;
 using AttendanceBioAPI.Service.Interfaces;
 using AttendanceBioAPI.Service.Security;
+using AttendanceBioAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using StackExchange.Redis;
 using System.Text;
 using System.Text.Json;
-using AttendanceBioApi.Data.Database;
-using AttendanceBioAPI.Data.Interfaces;
-using AttendanceBioAPI.Data.Repo;
-using AttendanceBioAPI.Data.Auth;
-using AttendanceBioAPI.Hubs;
+using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection("Jwt"));
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+    .WriteTo.File(
+        path: "logs/attendance-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 14,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
+
+builder.Logging.ClearProviders();
+builder.Host.UseSerilog();
+
+builder.Services.Configure<HostOptions>(options =>
+{
+    options.BackgroundServiceExceptionBehavior =
+        BackgroundServiceExceptionBehavior.Ignore;
+});
 
 var jwtOptions = builder.Configuration
     .GetSection("Jwt")
@@ -84,6 +109,7 @@ builder.Services.AddSwaggerGen(options =>
         {
             [new OpenApiSecuritySchemeReference("Bearer", document)] = []
         });
+    options.OperationFilter<ListFilterRequestOperationFilter>();
 });
 builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
@@ -100,14 +126,29 @@ builder.Services.AddScoped<IDeviceSyncService, DeviceSyncService>();
 builder.Services.AddSingleton<IZkbioService, ZkbioService>();
 builder.Services.AddSingleton<IEmployeeResolutionService, EmployeeResolutionService>();
 
-builder.Services.AddSingleton<IBiometricDeviceRepository,BiometricDeviceRepository>();
-builder.Services.AddSingleton<IBiometricDeviceFactory,BiometricDeviceFactory>();
+builder.Services.AddSingleton<IBiometricDeviceRepository, BiometricDeviceRepository>();
+builder.Services.AddSingleton<IBiometricDeviceFactory, BiometricDeviceFactory>();
 builder.Services.AddSingleton<ICompanyRepository, CompanyRepository>();
+
+builder.Services.AddScoped<ICompanyProfileRepository, CompanyProfileRepository>();
+builder.Services.AddScoped<ICompanyStandardRepository, CompanyStandardRepository>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+builder.Services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
+builder.Services.AddScoped<ILeaveBalanceService, LeaveBalanceService>();
+
+builder.Services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
+builder.Services.AddScoped<ILeaveTypeService, LeaveTypeService>();
+builder.Services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
+builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
+
+builder.Services.AddSingleton<IAdmsDeviceTracker, AdmsDeviceTracker>();
+builder.Services.AddScoped<IAdmsService, AdmsService>();
 
 builder.Services.AddScoped<SecurityHelper>();
 
@@ -119,6 +160,26 @@ builder.Services.AddSingleton<CompanyResolutionService>();
 builder.Services.AddSingleton<ICompanyResolutionService>(sp => sp.GetRequiredService<CompanyResolutionService>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<CompanyResolutionService>());
 
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+builder.Services.AddScoped<IEmployeeTypeRepository, EmployeeTypeRepository>();
+builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+builder.Services.AddScoped<IDesignationRepository, DesignationRepository>();
+builder.Services.AddScoped<ICompanyBranchRepository, CompanyBranchRepository>();
+builder.Services.AddScoped<IEmployeeStatusTypeRepository, EmployeeStatusTypeRepository>();
+builder.Services.AddScoped<IEmployeeStatusRepository, EmployeeStatusRepository>();
+
+builder.Services.AddScoped<IEmployeeTypeService, EmployeeTypeService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDesignationService, DesignationService>();
+builder.Services.AddScoped<ICompanyBranchService, CompanyBranchService>();
+builder.Services.AddScoped<IEmployeeStatusTypeService, EmployeeStatusTypeService>();
+builder.Services.AddScoped<IEmployeeStatusService, EmployeeStatusService>();
+builder.Services.AddScoped<EmployeeIdGenerator>();
+
+builder.Services.AddSingleton<QueryFilterBuilder>();
+
 builder.Services.AddSingleton<AttendancePollerService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<AttendancePollerService>());
 builder.Services.AddHostedService<OvertimePollerService>();
@@ -129,10 +190,10 @@ builder.Services.AddCors(options =>
     {
         if (dashboardOrigin == "*")
         {
-            policy.SetIsOriginAllowed(origin => true) 
+            policy.SetIsOriginAllowed(origin => true)
                   .AllowAnyHeader()
                   .AllowAnyMethod()
-                  .AllowCredentials(); 
+                  .AllowCredentials();
         }
         else
         {
@@ -152,6 +213,7 @@ app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "AttendanceBioApi V1");
 });
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseCors("DashboardPolicy");

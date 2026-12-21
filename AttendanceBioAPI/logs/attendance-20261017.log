@@ -1,0 +1,340 @@
+2026-10-17 00:00:00 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:00:00 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:00:01 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:00:23 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:00:23 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:00:23 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T22:59:34.6965175Z, CurrentUtc=2026-10-16T23:00:23.0569214Z
+2026-10-17 00:00:23 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 22:59:34. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2022%3A59%3A34
+2026-10-17 00:00:23 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:00:23 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:00:24 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1493.3635ms - 200
+2026-10-17 00:00:24 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1493.5434ms - 200
+2026-10-17 00:00:24 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 22:59:34
+2026-10-17 00:00:24 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:00:39 [ERR] AttendanceBioAPI.Service.OvertimePollerService: Overtime poll iteration failed
+System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+ ---> System.TimeoutException: The operation was canceled.
+ ---> System.Threading.Tasks.TaskCanceledException: The operation was canceled.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The I/O operation has been aborted because of either a thread exit or an application request..
+ ---> System.Net.Sockets.SocketException (995): The I/O operation has been aborted because of either a thread exit or an application request.
+   --- End of inner exception stack trace ---
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource<System.Int32>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.InitialFillAsync(Boolean async)
+   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.DiagnosticsHandler.SendAsyncCore(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   --- End of inner exception stack trace ---
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpClient.HandleFailure(Exception e, Boolean telemetryStarted, HttpResponseMessage response, CancellationTokenSource cts, CancellationToken cancellationToken, CancellationTokenSource pendingRequestsCts)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at AttendanceBioAPI.Service.ZkbioService.GetAsync[T](String url, CancellationToken ct, Boolean isRetry) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 135
+   at AttendanceBioAPI.Service.ZkbioService.GetAllPagesAsync[T](String url, CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 110
+   at AttendanceBioAPI.Service.ZkbioService.GetEmployeesAsync(CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 56
+   at AttendanceBioAPI.Service.OvertimePollerService.RefreshEmployeeCacheAsync(CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\OvertimePollerService.cs:line 69
+   at AttendanceBioAPI.Service.OvertimePollerService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\OvertimePollerService.cs:line 52
+2026-10-17 00:00:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:00:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:00:49 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:00:49 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:00:49 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:01:11 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:01:11 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:01:11 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:00:23.0569177Z, CurrentUtc=2026-10-16T23:01:11.1630828Z
+2026-10-17 00:01:11 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:00:23. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A00%3A23
+2026-10-17 00:01:11 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:01:11 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:01:11 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 99.3422ms - 200
+2026-10-17 00:01:11 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 99.5339ms - 200
+2026-10-17 00:01:11 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:00:23
+2026-10-17 00:01:11 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:01:36 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:01:36 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:01:36 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:01:57 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:01:57 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:01:57 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:01:11.1630809Z, CurrentUtc=2026-10-16T23:01:57.7457230Z
+2026-10-17 00:01:57 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:01:11. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A01%3A11
+2026-10-17 00:01:57 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:01:57 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:01:57 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 70.2676ms - 200
+2026-10-17 00:01:57 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 70.3879ms - 200
+2026-10-17 00:01:57 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:01:11
+2026-10-17 00:01:57 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:02:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/departments/
+2026-10-17 00:02:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/departments/
+2026-10-17 00:02:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 114.1612ms - 200
+2026-10-17 00:02:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 114.47ms - 200
+2026-10-17 00:02:09 [INF] AttendanceBioAPI.Service.CompanyResolutionService: Cached 8 ZKBio departments
+2026-10-17 00:02:09 [INF] AttendanceBioAPI.Service.CompanyResolutionService: Cached 2 biometric site to CompanyID mappings
+2026-10-17 00:02:20 [ERR] AttendanceBioAPI.Service.OvertimePollerService: Overtime poll iteration failed
+System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+ ---> System.TimeoutException: The operation was canceled.
+ ---> System.Threading.Tasks.TaskCanceledException: The operation was canceled.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The I/O operation has been aborted because of either a thread exit or an application request..
+ ---> System.Net.Sockets.SocketException (995): The I/O operation has been aborted because of either a thread exit or an application request.
+   --- End of inner exception stack trace ---
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource<System.Int32>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.InitialFillAsync(Boolean async)
+   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.DiagnosticsHandler.SendAsyncCore(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   --- End of inner exception stack trace ---
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpClient.HandleFailure(Exception e, Boolean telemetryStarted, HttpResponseMessage response, CancellationTokenSource cts, CancellationToken cancellationToken, CancellationTokenSource pendingRequestsCts)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at AttendanceBioAPI.Service.ZkbioService.GetAsync[T](String url, CancellationToken ct, Boolean isRetry) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 135
+   at AttendanceBioAPI.Service.ZkbioService.GetAllPagesAsync[T](String url, CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 110
+   at AttendanceBioAPI.Service.ZkbioService.GetEmployeesAsync(CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\ZkbioService.cs:line 56
+   at AttendanceBioAPI.Service.OvertimePollerService.RefreshEmployeeCacheAsync(CancellationToken ct) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\OvertimePollerService.cs:line 69
+   at AttendanceBioAPI.Service.OvertimePollerService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\OvertimePollerService.cs:line 52
+2026-10-17 00:02:20 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:02:20 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:02:22 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:02:22 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:02:22 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:02:44 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:02:44 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:02:44 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:01:57.7457217Z, CurrentUtc=2026-10-16T23:02:44.2839915Z
+2026-10-17 00:02:44 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:01:57. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A01%3A57
+2026-10-17 00:02:44 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:02:44 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:02:44 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 118.3889ms - 200
+2026-10-17 00:02:44 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 118.5376ms - 200
+2026-10-17 00:02:44 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:01:57
+2026-10-17 00:02:44 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:03:09 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:03:09 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:03:09 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:03:30 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:03:30 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:03:30 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:02:44.2839904Z, CurrentUtc=2026-10-16T23:03:30.9696492Z
+2026-10-17 00:03:30 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:02:44. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A02%3A44
+2026-10-17 00:03:30 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:03:30 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1093.6691ms - 200
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1093.9942ms - 200
+2026-10-17 00:03:32 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:02:44
+2026-10-17 00:03:32 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 71934.421ms - 200
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 71934.7564ms - 200
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:03:32 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:03:32 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:03:32 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:03:32 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1840.3725ms - 200
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1840.6029ms - 200
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 251.9903ms - 200
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 252.1635ms - 200
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:03:34 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:03:36 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1826.3471ms - 200
+2026-10-17 00:03:36 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1826.7159ms - 200
+2026-10-17 00:03:36 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:03:36 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 3820.2962ms - 200
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 3820.4834ms - 200
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 95.9373ms - 200
+2026-10-17 00:03:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 96.1181ms - 200
+2026-10-17 00:03:52 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:03:52 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:03:54 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:03:54 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:03:54 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:03:30.9696475Z, CurrentUtc=2026-10-16T23:03:54.8148071Z
+2026-10-17 00:03:54 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:03:30. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A03%3A30
+2026-10-17 00:03:54 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:03:54 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:03:55 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 949.5462ms - 200
+2026-10-17 00:03:55 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 949.9268ms - 200
+2026-10-17 00:03:55 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:03:30
+2026-10-17 00:03:55 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:03:57 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:03:57 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:03:57 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:04:02 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 10150.4826ms - 200
+2026-10-17 00:04:02 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 10150.7485ms - 200
+2026-10-17 00:04:02 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:04:02 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 969.0294ms - 200
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 969.1805ms - 200
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 64.4191ms - 200
+2026-10-17 00:04:03 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 64.5679ms - 200
+2026-10-17 00:04:19 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:04:19 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:03:54.8148056Z, CurrentUtc=2026-10-16T23:04:19.1836862Z
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:03:54. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A03%3A54
+2026-10-17 00:04:19 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:04:19 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:04:19 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 114.9669ms - 200
+2026-10-17 00:04:19 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 115.1003ms - 200
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:03:54
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:04:19 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:04:22 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:04:22 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 2929.6279ms - 200
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 2929.8307ms - 200
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 447.7168ms - 200
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 447.8777ms - 200
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 69.4971ms - 200
+2026-10-17 00:04:25 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 69.653ms - 200
+2026-10-17 00:04:41 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:04:41 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:04:43 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:04:19.1836853Z, CurrentUtc=2026-10-16T23:04:43.9349981Z
+2026-10-17 00:04:43 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:04:19. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A04%3A19
+2026-10-17 00:04:43 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:04:43 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:04:44 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 142.9561ms - 200
+2026-10-17 00:04:44 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 143.0957ms - 200
+2026-10-17 00:04:44 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:04:19
+2026-10-17 00:04:44 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:04:44 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:04:44 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:04:44 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:04:52 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:04:52 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:04:59 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 6916.4691ms - 200
+2026-10-17 00:04:59 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 6916.6502ms - 200
+2026-10-17 00:04:59 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:04:59 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 3036.6434ms - 200
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 3036.9121ms - 200
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 57.7745ms - 200
+2026-10-17 00:05:02 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 57.9651ms - 200
+2026-10-17 00:05:05 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:05:05 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:05:13 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:04:43.9349961Z, CurrentUtc=2026-10-16T23:05:13.9372071Z
+2026-10-17 00:05:13 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:04:43. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A04%3A43
+2026-10-17 00:05:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:05:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:05:14 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 358.0032ms - 200
+2026-10-17 00:05:14 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 358.4077ms - 200
+2026-10-17 00:05:14 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:04:43
+2026-10-17 00:05:14 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:05:14 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:05:14 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:05:14 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:05:22 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:05:22 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:05:23 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1484.2115ms - 200
+2026-10-17 00:05:23 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1484.4527ms - 200
+2026-10-17 00:05:23 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:05:23 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 3422.3557ms - 200
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 3422.5413ms - 200
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 117.7803ms - 200
+2026-10-17 00:05:27 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 117.9275ms - 200
+2026-10-17 00:05:36 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:05:36 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:05:43 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:05:13.9372053Z, CurrentUtc=2026-10-16T23:05:43.9469793Z
+2026-10-17 00:05:43 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:05:13. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A05%3A13
+2026-10-17 00:05:43 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:05:43 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:05:45 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1064.205ms - 200
+2026-10-17 00:05:45 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1064.4417ms - 200
+2026-10-17 00:05:45 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:05:13
+2026-10-17 00:05:45 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:05:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:05:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:05:47 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:05:52 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:05:52 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:06:01 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 9529.8524ms - 200
+2026-10-17 00:06:01 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 9530.1462ms - 200
+2026-10-17 00:06:01 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:06:01 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-10-17 00:06:12 [ERR] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Failed to connect to ZKTeco device ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370
+System.Net.Sockets.SocketException (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at AttendanceBioAPI.Service.Biometric.ZktecoDevice.ConnectAsync(CancellationToken cancellationToken) in C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioAPI.Service\Biometric\ZktecoDevice.cs:line 86
+2026-10-17 00:06:12 [WRN] AttendanceBioAPI.Service.AttendancePollerService: Could not connect to biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:06:13 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-10-16T23:05:43.9469765Z, CurrentUtc=2026-10-16T23:06:13.9916064Z
+2026-10-17 00:06:13 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-10-16 23:05:43. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-10-16%2023%3A05%3A43
+2026-10-17 00:06:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:06:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-10-17 00:06:15 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1299.761ms - 200
+2026-10-17 00:06:15 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1299.9099ms - 200
+2026-10-17 00:06:15 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-10-16 23:05:43
+2026-10-17 00:06:15 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-10-17 00:06:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling 1 direct biometric device(s).
+2026-10-17 00:06:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling direct biometric device Powersoft13 (172.20.10.2:4370)
+2026-10-17 00:06:16 [INF] AttendanceBioAPI.Service.Biometric.ZktecoDevice: Connecting to ZKTeco ba1ccbee-12aa-4d56-b22b-1952b0fda72a at 172.20.10.2:4370. Model=MB460, CommKey=0
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 15956.7213ms - 200
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 15957.0883ms - 200
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 66.829ms - 200
+2026-10-17 00:06:17 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 67.0069ms - 200
+2026-10-17 00:06:22 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-10-17 00:06:22 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/

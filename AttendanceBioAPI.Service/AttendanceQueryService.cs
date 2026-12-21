@@ -21,6 +21,7 @@ public class AttendanceQueryService : IAttendanceQueryService
     private readonly IConfiguration _configuration;
     private readonly ILogger<AttendanceQueryService> _logger;
     private readonly IBiometricDeviceRepository _biometricDeviceRepository;
+    private readonly ICurrentUserService _currentUserService;
     private readonly string _zkbioBaseUrl;
 
     public AttendanceQueryService(
@@ -30,7 +31,8 @@ public class AttendanceQueryService : IAttendanceQueryService
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         ILogger<AttendanceQueryService> logger,
-        IBiometricDeviceRepository biometricDeviceRepository
+        IBiometricDeviceRepository biometricDeviceRepository,
+        ICurrentUserService currentUserService
         )
     {
         _sqlConnectionFactory = sqlConnectionFactory;
@@ -41,13 +43,14 @@ public class AttendanceQueryService : IAttendanceQueryService
         _logger = logger;
         _biometricDeviceRepository = biometricDeviceRepository;
         _zkbioBaseUrl = configuration["Zkbio:BaseUrl"] ?? "http://localhost:8088";
+        _currentUserService = currentUserService;
     }
 
-    public async Task<CurrentStatusResponse> GetCurrentStatusAsync()
+    public async Task<CurrentStatusResponse> GetCurrentStatusAsync(string? deviceId)
     {
         var today = DateTime.UtcNow.Date;
         var todayStr = today.ToString("yyyy-MM-dd");
-        var devices = await _biometricDeviceRepository.GetAllAsync();
+        var devices = await _biometricDeviceRepository.GetAllForSyncAsync();
 
         var companyId = devices
             .Where(d => d.Enabled)
@@ -169,7 +172,7 @@ public class AttendanceQueryService : IAttendanceQueryService
         };
     }
 
-    public async Task<IEnumerable<EmployeeReportDto>> GetReportAsync(DateTime from, DateTime to, string? employeeId)
+    public async Task<IEnumerable<EmployeeReportDto>> GetReportAsync(DateTime from, DateTime to, string? employeeId, string? deviceId)
     {
         using var connection = _sqlConnectionFactory.Create();
         await connection.OpenAsync();
@@ -241,48 +244,6 @@ public class AttendanceQueryService : IAttendanceQueryService
         });
     }
 
-    public async Task<IEnumerable<EmployeeSummaryDto>> GetEmployeesAsync()
-    {
-        var currentStatus = await GetCurrentStatusAsync();
-
-        var statusMap = currentStatus.Events
-            .Where(e => !string.IsNullOrEmpty(e.EmployeeId))
-            .GroupBy(e => e.EmployeeId)
-            .ToDictionary(g => g.Key, g => g.First());
-
-        using var connection = _sqlConnectionFactory.Create();
-        await connection.OpenAsync();
-
-        var employeeSql = @"
-        SELECT DISTINCT 
-               [EmployeeID] AS EmployeeId, 
-               [EmployeeName] AS Name, 
-               ISNULL([Department], 'Unassigned') AS Department
-        FROM [dbo].[PayrollEmployees]
-        WHERE [ActiveYN] = 1 AND [EmployeeID] IS NOT NULL AND [EmployeeID] != ''"
-            + " ORDER BY [EmployeeName] ASC";
-
-        var employeesList = (await connection.QueryAsync<PayrollEmployee>(
-            employeeSql)).ToList();
-
-        var uniqueEmployees = employeesList
-            .GroupBy(emp => emp.EmployeeId)
-            .Select(group => group.First())
-            .ToList();
-
-        return uniqueEmployees.Select(emp =>
-        {
-            statusMap.TryGetValue(emp.EmployeeId, out var status);
-            return new EmployeeSummaryDto
-            {
-                EmployeeId = emp.EmployeeId,
-                Name = emp.Name,
-                Department = emp.Department,
-                Status = status?.Status ?? "out",
-                LastSeen = status?.Timestamp
-            };
-        }).ToList();
-    }
 
     public async Task<string> GetLeavesAsync(string? startDate, string? endDate)
     {

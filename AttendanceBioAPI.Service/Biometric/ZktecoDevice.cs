@@ -1,5 +1,6 @@
 using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Biometric;
+using AttendanceBioAPI.Data.Models.Biometric;
 using AttendanceBioAPI.Service.Interfaces;
 using Microsoft.Extensions.Logging;
 using System.Buffers.Binary;
@@ -24,6 +25,7 @@ public class ZktecoDevice : IBiometricDevice
     private const ushort CmdPrepareData = 1500;
     private const ushort CmdData = 1501;
     private const ushort CmdFreeData = 1502;
+    private const ushort CmdDataWriteRequest = 1503;
 
     private const ushort CmdAckOk = 2000;
     private const ushort CmdAckError = 2001;
@@ -37,6 +39,9 @@ public class ZktecoDevice : IBiometricDevice
 
     private const int AttendanceRecordSize = 40;
     private const int UserIdFieldLength = 24;
+
+    private const ushort CmdUserWrq = 8;
+    private const ushort CmdUserWrr = 9;
 
     private const int ResponseTimeoutSeconds = 10;
 
@@ -1011,4 +1016,213 @@ public class ZktecoDevice : IBiometricDevice
                 $"is connected but not authenticated.");
         }
     }
+
+
+    public async Task<IReadOnlyCollection<BiometricDeviceUser>> GetRegisteredUsersAsync(
+        CancellationToken cancellationToken = default)
+    {
+        EnsureConnected();
+
+        // Request the registered users from the device.
+        var requestData = Convert.FromHexString("0109000500000000000000");
+
+        var response = await SendCommandAsync(
+            CmdDataWriteRequest,
+            requestData,
+            cancellationToken);
+
+        byte[] data;
+
+        if (response.Command == CmdAckOk && response.Data.Length == 0)
+        {
+            return Array.Empty<BiometricDeviceUser>();
+        }
+
+        if (response.Command == CmdData)
+        {
+            data = response.Data;
+        }
+        else if (response.Command == CmdPrepareData)
+        {
+            // The first four bytes contain the total data length.
+            if (response.Data.Length < 4)
+            {
+                throw new InvalidOperationException(
+                    "The biometric device returned an invalid data-length header.");
+            }
+
+            var expectedLength = BitConverter.ToUInt32(response.Data, 0);
+
+            // This basic implementation handles data returned in the next packet.
+            // Larger transfers may require the device's full data-transfer sequence.
+            var dataPacket = await ReadPacketAsync(cancellationToken);
+
+            if (dataPacket.Command != CmdData)
+            {
+                throw new InvalidOperationException(
+                    $"Expected a device data packet but received command {dataPacket.Command}.");
+            }
+
+            data = dataPacket.Data;
+
+            if (expectedLength > data.Length)
+            {
+                throw new NotSupportedException(
+                    "The device user list requires a multi-packet transfer. " +
+                    "The full transfer protocol must be implemented for this response.");
+            }
+        }
+        else if (response.Command == CmdAckData)
+        {
+            data = response.Data;
+        }
+        else
+        {
+            throw new InvalidOperationException(
+                $"Unexpected response from biometric device: command {response.Command}.");
+        }
+
+        if (data.Length < 4)
+        {
+            throw new InvalidOperationException(
+                "The biometric device returned an incomplete user list.");
+        }
+
+        var totalLength = BitConverter.ToUInt32(data, 0);
+
+        if (totalLength > data.Length - 4)
+        {
+            throw new NotSupportedException(
+                "The registered-user response is incomplete or requires multi-packet transfer.");
+        }
+
+        const int recordLength = 72;
+        var recordsLength = (int)totalLength;
+
+        if (recordsLength % recordLength != 0)
+        {
+            throw new InvalidOperationException(
+                $"Invalid user data length: {recordsLength} bytes.");
+        }
+
+        var users = new List<BiometricDeviceUser>();
+
+        for (var offset = 4; offset < 4 + recordsLength; offset += recordLength)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var record = data.AsSpan(offset, recordLength);
+
+            var serialNumber = BitConverter.ToUInt16(record.Slice(0, 2));
+            var permission = record[2];
+
+            var name = Encoding.UTF8
+                .GetString(record.Slice(11, 24))
+                .TrimEnd('\0', ' ');
+
+            var biometricId = Encoding.UTF8
+                .GetString(record.Slice(48, 9))
+                .TrimEnd('\0', ' ');
+
+            if (string.IsNullOrWhiteSpace(biometricId))
+            {
+                continue;
+            }
+
+            users.Add(new BiometricDeviceUser
+            {
+                DeviceId = _device.DeviceId,
+                UserSerialNumber = serialNumber,
+                BiometricId = biometricId,
+                Name = string.IsNullOrWhiteSpace(name) ? null : name,
+                IsEnabled = (permission & 0x01) == 0
+            });
+        }
+
+        return users;
+    }
+
+
+    public async Task<bool> PushUsersAsync(
+        IReadOnlyCollection<BiometricDeviceUser> users,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureConnected();
+
+        if (users.Count == 0) return true;
+
+        _logger.LogInformation(
+            "Pushing {Count} user(s) to ZKTeco device {DeviceId}",
+            users.Count,
+            _device.DeviceId);
+
+        var failureCount = 0;
+
+        foreach (var user in users)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                var payload = BuildUserRecord(user);
+
+                var response = await SendCommandAsync(
+                    CmdUserWrq,
+                    payload,
+                    cancellationToken);
+
+                if (response.Command != CmdAckOk)
+                {
+                    _logger.LogWarning(
+                        "Failed to push user {BiometricId}: device returned {Command}",
+                        user.BiometricId,
+                        response.Command);
+
+                    failureCount++;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Error pushing user {BiometricId} to device",
+                    user.BiometricId);
+
+                failureCount++;
+            }
+        }
+
+        _logger.LogInformation(
+            "Push complete. {Success} succeeded, {Failed} failed.",
+            users.Count - failureCount,
+            failureCount);
+
+        return failureCount == 0;
+    }
+
+    private static byte[] BuildUserRecord(BiometricDeviceUser user)
+    {
+        // ZKTeco CMD_USER_WRQ expects a fixed 72-byte structure
+        var buffer = new byte[72];
+
+        // Serial number (offset 0, 2 bytes)
+        BinaryPrimitives.WriteUInt16LittleEndian(buffer.AsSpan(0, 2), (ushort)user.UserSerialNumber);
+
+        // Permission (offset 2, 1 byte) — 0 = user, 14 = admin
+        buffer[2] = 0;
+
+        // Password (offset 3, 8 bytes) — blank
+        // Padding follows
+
+        // Name (offset 11, 24 bytes UTF-8)
+        var nameBytes = Encoding.UTF8.GetBytes(user.Name ?? string.Empty);
+        Array.Copy(nameBytes, 0, buffer, 11, Math.Min(nameBytes.Length, 24));
+
+        // BiometricId / Card (offset 48, 9 bytes UTF-8)
+        var idBytes = Encoding.UTF8.GetBytes(user.BiometricId);
+        Array.Copy(idBytes, 0, buffer, 48, Math.Min(idBytes.Length, 9));
+
+        return buffer;
+    }
+
 }

@@ -58,13 +58,13 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
     private static readonly DateTime EmptyLogBaseline = new(2000, 1, 1);
     private static readonly TimeSpan FutureTolerance = TimeSpan.FromDays(1);
     private static readonly TimeSpan SyncTimeout = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan WarningWindow = TimeSpan.FromMinutes(60);
 
     private readonly ILogger<DeviceSyncService> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ISqlConnectionFactory _sqlConnectionFactory;
     private readonly IAttendanceEventsPublisher _publisher;
     private readonly IEmployeeResolutionService _employeeResolutionService;
+    private readonly IAdmsDeviceTracker _admsTracker;
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
     private readonly SemaphoreSlim _schemaGate = new(1, 1);
@@ -75,13 +75,15 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
         IServiceScopeFactory scopeFactory,
         ISqlConnectionFactory sqlConnectionFactory,
         IAttendanceEventsPublisher publisher,
-        IEmployeeResolutionService employeeResolutionService)
+        IEmployeeResolutionService employeeResolutionService,
+        IAdmsDeviceTracker admsTracker)
     {
         _logger = logger;
         _scopeFactory = scopeFactory;
         _sqlConnectionFactory = sqlConnectionFactory;
         _publisher = publisher;
         _employeeResolutionService = employeeResolutionService;
+        _admsTracker = admsTracker;
     }
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) =>
@@ -94,7 +96,11 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
 
         var repository = scope.ServiceProvider.GetRequiredService<IBiometricDeviceRepository>();
 
-        var devices = await repository.GetAllAsync(cancellationToken);
+        //var devices = await repository.GetAllAsync(cancellationToken);
+
+        //var results = new List<DeviceSyncResult>();
+
+        var devices = await repository.GetAllForSyncAsync(cancellationToken);
 
         var results = new List<DeviceSyncResult>();
 
@@ -177,6 +183,16 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
                 return result;
             }
 
+            if (config.ConnectionMode == "Push")
+            {
+                result.Status = "Success";
+                result.Message = "Device is in ADMS push mode. Status updated.";
+                result.FinishedAt = DateTime.UtcNow;
+                await SaveAttemptAsync(result);
+
+                return result;
+            }
+
             try
             {
                 await RunSyncAsync(factory, config, result, cancellationToken);
@@ -226,9 +242,10 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
 
         using var scope = _scopeFactory.CreateScope();
 
-        var repository = scope.ServiceProvider.GetRequiredService<IBiometricDeviceRepository>();
+        var repository = scope.ServiceProvider
+            .GetRequiredService<IBiometricDeviceRepository>();
 
-        var devices = await repository.GetAllAsync(cancellationToken);
+        var devices = await repository.GetAllForSyncAsync(cancellationToken);
 
         Dictionary<string, SyncStateRow> rows;
 
@@ -236,24 +253,62 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
         {
             await connection.OpenAsync(cancellationToken);
 
-            var list = await connection.QueryAsync<SyncStateRow>(@"
+            var list = await connection.QueryAsync<SyncStateRow>(
+                new CommandDefinition(
+                    @"
                 SELECT
-                    [DeviceId], [LastPunchTime], [LastAttemptAt], [LastSuccessAt],
-                    [LastStatus], [LastError], [LastFetched], [LastProcessed]
-                FROM [dbo].[BiometricDeviceSyncState]");
+                    [DeviceId],
+                    [LastPunchTime],
+                    [LastAttemptAt],
+                    [LastSuccessAt],
+                    [LastStatus],
+                    [LastError],
+                    [LastFetched],
+                    [LastProcessed]
+                FROM [dbo].[BiometricDeviceSyncState]",
+                    cancellationToken: cancellationToken));
 
-            rows = list.ToDictionary(r => r.DeviceId, StringComparer.OrdinalIgnoreCase);
+            rows = list.ToDictionary(
+                r => r.DeviceId,
+                StringComparer.OrdinalIgnoreCase);
         }
 
-        var utcNow = DateTime.UtcNow;
+        // Probe all enabled devices concurrently.
+        var probeTasks = devices.Select(async device =>
+        {
+            if (!device.Enabled)
+            {
+                return (device.DeviceId, Reachable: false);
+            }
 
-        var statuses = new List<DeviceSyncStatus>();
+            var reachable = await IsDeviceReachableAsync(
+                device.IpAddress,
+                device.Port,
+                cancellationToken);
+
+            return (device.DeviceId, Reachable: reachable);
+        });
+
+        var probeResults = await Task.WhenAll(probeTasks);
+
+        var reachability = probeResults.ToDictionary(
+            result => result.DeviceId,
+            result => result.Reachable,
+            StringComparer.OrdinalIgnoreCase);
+
+        var statuses = new List<DeviceSyncStatus>(devices.Count);
 
         foreach (var device in devices)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             rows.TryGetValue(device.DeviceId, out var row);
 
             var lastSuccess = AsUtc(row?.LastSuccessAt);
+
+            var isSyncing =
+                _locks.TryGetValue(device.DeviceId, out var gate) &&
+                gate.CurrentCount == 0;
 
             string connectionStatus;
 
@@ -261,28 +316,34 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
             {
                 connectionStatus = "Disabled";
             }
-            else if (row?.LastStatus is null)
+            else if (isSyncing)
             {
-                connectionStatus = "Unknown";
+                connectionStatus = "Syncing";
             }
-            else if (row.LastStatus == "Success")
+            else if (device.ConnectionMode == "Push")
             {
-                connectionStatus = "Online";
-            }
-            else if (lastSuccess.HasValue && utcNow - lastSuccess.Value < WarningWindow)
-            {
-                connectionStatus = "Warning";
+                var lastPing = _admsTracker.GetLastPing(device.SerialNumber);
+                if (lastPing.HasValue && (DateTime.UtcNow - lastPing.Value).TotalMinutes <= 5)
+                {
+                    connectionStatus = "Online";
+                }
+                else
+                {
+                    connectionStatus = "Offline";
+                }
             }
             else
             {
-                connectionStatus = "Failed";
+                connectionStatus = reachability[device.DeviceId]
+                    ? "Online"
+                    : "Offline";
             }
 
             statuses.Add(new DeviceSyncStatus
             {
                 DeviceId = device.DeviceId,
                 ConnectionStatus = connectionStatus,
-                IsSyncing = _locks.TryGetValue(device.DeviceId, out var gate) && gate.CurrentCount == 0,
+                IsSyncing = isSyncing,
                 LastAttemptAt = AsUtc(row?.LastAttemptAt),
                 LastSuccessAt = lastSuccess,
                 LastPunchTime = row?.LastPunchTime,
@@ -295,6 +356,7 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
 
         return statuses;
     }
+
 
     private async Task RunSyncAsync(
         IBiometricDeviceFactory factory,
@@ -1111,5 +1173,93 @@ IF COL_LENGTH('dbo.BiometricDeviceSyncState', 'LastProcessed') IS NULL
                             .ToString(CultureInfo.InvariantCulture)
                         : null
         };
+    }
+
+    private static async Task<bool> IsDeviceReachableAsync(
+        string ipAddress,
+        int port,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(ipAddress) ||
+            port < 1 ||
+            port > 65535)
+        {
+            return false;
+        }
+
+        using var timeoutCts =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+        timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
+
+        using var client = new TcpClient();
+
+        try
+        {
+            await client.ConnectAsync(
+                ipAddress,
+                port,
+                timeoutCts.Token);
+
+            return true;
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex) when (
+            ex is SocketException or
+            OperationCanceledException or
+            ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    public async Task ProcessAdmsPunchesAsync(
+    BiometricDevice device,
+    IReadOnlyCollection<AttendancePunch> punches,
+    CancellationToken cancellationToken = default)
+    {
+        if (punches.Count == 0) return;
+
+        var ordered = punches.OrderBy(p => p.PunchTime).ToList();
+        var processed = 0;
+        var failed = 0;
+
+        foreach (var punch in ordered)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var ok = await ProcessPunchAsync(device, punch, cancellationToken);
+
+            if (ok) processed++;
+            else failed++;
+        }
+
+        _logger.LogInformation(
+            "ADMS push from {DeviceName}: {Processed} processed, {Failed} failed",
+            device.DeviceName,
+            processed,
+            failed);
+
+        var result = new DeviceSyncResult
+        {
+            DeviceId = device.DeviceId,
+            DeviceName = device.DeviceName,
+            Status = failed == 0 ? "Success" : "Failed",
+            Message = $"{processed} of {ordered.Count} ADMS punch(es) processed.",
+            Fetched = ordered.Count,
+            NewPunches = ordered.Count,
+            Processed = processed,
+            Failed = failed,
+            StartedAt = DateTime.UtcNow,
+            FinishedAt = DateTime.UtcNow
+        };
+        var latestPunch = ordered.Max(p => p.PunchTime);
+        await SaveLastPunchTimeAsync(device.DeviceId, latestPunch);
+
+        await SaveAttemptAsync(result);
     }
 }

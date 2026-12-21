@@ -1,5 +1,6 @@
 ﻿using AttendanceBioApi.Common.Responses;
 using AttendanceBioAPI.Data.Interfaces;
+using AttendanceBioAPI.Data.Models.Requests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +21,7 @@ public class CompaniesController : ControllerBase
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<IActionResult> GetCompanies(
+    public async Task<IActionResult> GetCompanies([FromQuery] ListFilterRequest request,
         CancellationToken cancellationToken)
     {
         try

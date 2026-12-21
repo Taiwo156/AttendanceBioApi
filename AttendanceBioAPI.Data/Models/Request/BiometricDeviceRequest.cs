@@ -1,4 +1,4 @@
-﻿namespace AttendanceBioApi.Models.Request
+﻿namespace AttendanceBioApi.Data.Models.Requests
 {
     public class BiometricDeviceRequest
     {
@@ -31,5 +31,10 @@
         public bool Enabled { get; set; } = true;
 
         public bool AutomaticSync { get; set; } = true;
+
+        public string ConnectionMode { get; set; } = "Push";
+
+        public bool RequireAuthKey { get; set; }
+        public string? AuthKey { get; set; }
     }
 }

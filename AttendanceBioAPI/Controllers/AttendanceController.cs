@@ -1,7 +1,11 @@
 using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models;
+using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Interfaces;
+using AttendanceBioAPI.Data.Models.Requests;
+using AttendanceBioAPI.Service.Auth;
 using AttendanceBioAPI.Service.Interfaces;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
@@ -19,24 +23,27 @@ public class AttendanceController : ControllerBase
     private readonly IAttendanceQueryService _queryService;
     private readonly IBiometricDeviceRepository _biometricDeviceRepository;
     private readonly ILogger<AttendanceController> _logger;
+    private readonly ICurrentUserService _currentUserService;
 
     public AttendanceController(
         IAttendanceQueryService queryService,
         IBiometricDeviceRepository biometricDeviceRepository,
-        ILogger<AttendanceController> logger)
+        ILogger<AttendanceController> logger,
+        ICurrentUserService currentUserService
+        )
     {
         _queryService = queryService;
         _biometricDeviceRepository = biometricDeviceRepository;
         _logger = logger;
+        _currentUserService = currentUserService;
     }
 
     [HttpGet("current-status")]
-    public async Task<IActionResult> GetCurrentStatus()
+    public async Task<IActionResult> GetCurrentStatus([FromQuery] string? deviceId)
     {
-        Console.WriteLine("ATTENDANCE CONTROLLER WAS HIT ");
         try
         {
-            var result = await _queryService.GetCurrentStatusAsync();
+            var result = await _queryService.GetCurrentStatusAsync(deviceId);
 
             return Ok(new StatusMessage<object>
             {
@@ -48,6 +55,7 @@ public class AttendanceController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to retrieve current attendance status.");
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
                 new StatusMessage<object>
@@ -61,7 +69,7 @@ public class AttendanceController : ControllerBase
     }
 
     [HttpGet("report")]
-    public async Task<IActionResult> GetReport([FromQuery] string from,[FromQuery] string to,[FromQuery] string? employeeId)
+    public async Task<IActionResult> GetReport([FromQuery] string from, [FromQuery] string to, [FromQuery] string? employeeId, [FromQuery] string? deviceId)
     {
         if (string.IsNullOrWhiteSpace(from) ||
             string.IsNullOrWhiteSpace(to) ||
@@ -109,7 +117,9 @@ public class AttendanceController : ControllerBase
             var result = await _queryService.GetReportAsync(
                 localFrom,
                 localTo,
-                employeeId);
+                employeeId,
+                deviceId
+                );
 
             return Ok(new StatusMessage<object>
             {
@@ -133,34 +143,7 @@ public class AttendanceController : ControllerBase
         }
     }
 
-    [HttpGet("employees")]
-    public async Task<IActionResult> GetEmployees()
-    {
-        try
-        {
-            var result = await _queryService.GetEmployeesAsync();
 
-            return Ok(new StatusMessage<object>
-            {
-                Status = "Success",
-                Code = "200",
-                Message = "Employees retrieved successfully.",
-                Data = result
-            });
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                new StatusMessage<object>
-                {
-                    Status = "Failed",
-                    Code = "500",
-                    Message = ex.Message,
-                    Data = null
-                });
-        }
-    }
 
     [HttpGet("leaves")]
     public async Task<IActionResult> GetLeaves(
@@ -197,12 +180,13 @@ public class AttendanceController : ControllerBase
 
     [HttpGet("sites")]
     public async Task<IActionResult> GetAttendanceSites(
+        [FromQuery] ListFilterRequest request,
         CancellationToken cancellationToken)
     {
         try
         {
             var devices =
-                await _biometricDeviceRepository.GetAllAsync(
+                await _biometricDeviceRepository.GetAllForSyncAsync(
                     cancellationToken);
 
             var sites = devices

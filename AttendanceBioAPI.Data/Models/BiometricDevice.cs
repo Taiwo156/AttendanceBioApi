@@ -39,4 +39,15 @@ public class BiometricDevice
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+
+    public string ConnectionMode { get; set; } = "Push";
+
+    public bool RequireAuthKey { get; set; }
+    public string? AuthKey { get; set; }
+    public bool SyncPending { get; set; }
+    public bool DeletePending { get; set; }
+    public string? PendingPushPins { get; set; }
+    public string? PendingDeletePins { get; set; }
+    public DateTime? LastSyncTime { get; set; }
+    public bool QueryUsersPending { get; set; }
 }

@@ -17,4 +17,9 @@ public interface IDeviceSyncService
 
     Task<IReadOnlyCollection<DeviceSyncStatus>> GetStatusesAsync(
         CancellationToken cancellationToken = default);
+
+    Task ProcessAdmsPunchesAsync(
+        BiometricDevice device,
+        IReadOnlyCollection<AttendancePunch> punches,
+        CancellationToken cancellationToken = default);
 }

@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using AttendanceBioApi.Data.Database;
 using AttendanceBioApi.Models;
+using AttendanceBioApi.Models.Auth;
+using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Interfaces;
 using AttendanceBioAPI.Service.Interfaces;
 using Dapper;
@@ -32,7 +34,7 @@ public class AttendancePollerService : BackgroundService
     private readonly string _siteId;
 
     private readonly ConcurrentDictionary<string, ZkbioEmployee> _employeeCache = new();
-    private readonly ConcurrentDictionary<string, byte> _seenPunches = new();
+    private readonly ConcurrentDictionary<string, DateTime> _seenPunches = new();
 
     private DateTime _lastCheckedTime = DateTime.UtcNow.AddMinutes(-1);
 
@@ -89,6 +91,9 @@ public class AttendancePollerService : BackgroundService
 
                     // New direct biometric-device flow
                     await PollDirectDevicesAsync(stoppingToken);
+
+                    if (DateTime.UtcNow.Minute == 0)
+                        PruneSeenPunches();
                 }
                 catch (OperationCanceledException)
                     when (stoppingToken.IsCancellationRequested)
@@ -122,6 +127,12 @@ public class AttendancePollerService : BackgroundService
         _logger.LogInformation("Cached {Count} ZKBio employees", _employeeCache.Count);
     }
 
+    private record PunchHandleResult(bool Success, string? ReasonCode, string? Message)
+    {
+        public static PunchHandleResult Ok() => new(true, null, null);
+        public static PunchHandleResult Reject(string code, string message) => new(false, code, message);
+    }
+
     private async Task PollForNewPunchesAsync(CancellationToken ct)
     {
         var now = DateTime.UtcNow;
@@ -152,7 +163,7 @@ public class AttendancePollerService : BackgroundService
 
             var key = $"{punch.BiometricId}:{punch.PunchTime}:{punch.PunchState}";
 
-            if (!_seenPunches.TryAdd(key, 0))
+            if (!_seenPunches.TryAdd(key, DateTime.UtcNow))
                 continue;
 
             await ProcessPunchAsync(punch, ct);
@@ -257,7 +268,7 @@ public class AttendancePollerService : BackgroundService
             _siteId,
             ct);
     }
-    private async Task HandleCheckInAsync(
+    private async Task<PunchHandleResult> HandleCheckInAsync(
         System.Data.IDbConnection connection,
         AttendancePunch punch,
         PayrollEmployeeBiometric payrollEmployee,
@@ -274,8 +285,10 @@ public class AttendancePollerService : BackgroundService
 
         if (existing.ClockedIn == true)
         {
-            _logger.LogWarning("Ignored duplicate check-in for employee {EmpCode} — already clocked in today", payrollEmployee.EmployeeId);
-            return;
+            _logger.LogWarning("Ignored duplicate check-in for employee {EmpCode}", payrollEmployee.EmployeeId);
+            return PunchHandleResult.Reject(
+                "DuplicateCheckIn",
+                "Check-in already recorded for this employee.");
         }
 
         await connection.ExecuteAsync(@"
@@ -326,8 +339,8 @@ public class AttendancePollerService : BackgroundService
             ?? $"Employee {payrollEmployee.EmployeeId}";
         await connection.ExecuteAsync(@"
             INSERT INTO [dbo].[PayrollHRPayrollAttDetail]
-            ([CompanyID], [DivisionID], [DepartmentID], [AttendanceDate], [EmployeeID], [EmployeeName], [TimeIn], [ClockedIn], [ClockedOut], [LatePeriod], [AttendanceStatus], [BranchCode], [SystemDate])
-            VALUES (@CompanyId, 'DEFAULT', 'DEFAULT', @AttendanceDate, @EmployeeId, @EmployeeName, @TimeIn, 1, 0, @LatePeriod, @AttendanceStatus, @SiteId, GETDATE())",
+            ([CompanyID], [DivisionID], [DepartmentID], [AttendanceDate], [EmployeeID], [EmployeeName], [TimeIn], [ClockedIn], [ClockedOut], [LatePeriod], [AttendanceStatus], [BranchCode], [SystemDate], [CheckInDeviceId])
+            VALUES (@CompanyId, 'DEFAULT', 'DEFAULT', @AttendanceDate, @EmployeeId, @EmployeeName, @TimeIn, 1, 0, @LatePeriod, @AttendanceStatus, @SiteId, GETDATE(), @DeviceId)",
             new
             {
                 CompanyId = companyId,
@@ -337,11 +350,13 @@ public class AttendancePollerService : BackgroundService
                 TimeIn = punchTime,
                 LatePeriod = latePeriodMinutes,
                 AttendanceStatus = isLate ? "Late" : "Present",
-                SiteId = siteId
+                SiteId = siteId,
+                DeviceId = punch.DeviceId
             });
+        return PunchHandleResult.Ok();
     }
 
-    private async Task HandleCheckOutAsync(
+    private async Task<PunchHandleResult> HandleCheckOutAsync(
         System.Data.IDbConnection connection,
         AttendancePunch punch,
         string employeeId,
@@ -358,31 +373,38 @@ public class AttendancePollerService : BackgroundService
         if (existing is null || existing.ClockedIn != true)
         {
             _logger.LogWarning("Ignored check-out for employee {EmpCode} — not currently clocked in", employeeId);
-            return;
+            return PunchHandleResult.Reject(
+                "CheckOutWithoutCheckIn",
+                "Cannot check out: employee has not checked in.");
         }
 
         if (existing.ClockedOut == true)
         {
-            _logger.LogWarning("Ignored duplicate check-out for employee {EmpCode} — already clocked out today", employeeId);
-            return;
+            _logger.LogWarning("Ignored duplicate check-out for employee {EmpCode}", employeeId);
+            return PunchHandleResult.Reject(
+                "DuplicateCheckOut",
+                "Check-out already recorded for this employee.");
         }
 
         await connection.ExecuteAsync(@"
             UPDATE [dbo].[PayrollHRPayrollAttDetail]
-            SET [ClockOutTimeOut] = @TimeOut, [ClockedOut] = 1, [SystemDate] = GETDATE()
+            SET [ClockOutTimeOut] = @TimeOut, [ClockedOut] = 1, [CheckOutDeviceId] = @DeviceId, [SystemDate] = GETDATE()
             WHERE [CompanyID] = @CompanyId AND [DivisionID] = 'DEFAULT' AND [DepartmentID] = 'DEFAULT'
               AND [AttendanceDate] = @AttendanceDate AND [EmployeeID] = @EmployeeId",
-            new { CompanyId = companyId, AttendanceDate = attendanceDate, EmployeeId = employeeId, TimeOut = punchTime });
+            new { CompanyId = companyId, AttendanceDate = attendanceDate, EmployeeId = employeeId, TimeOut = punchTime, DeviceId = punch.DeviceId });
 
         _logger.LogInformation("Successfully completed check-out sequence for employee {EmpCode}, CompanyID {CompanyId}", employeeId, companyId);
+        return PunchHandleResult.Ok();
+
     }
 
-    private async Task HandleOvertimeInAsync(
+    private async Task<PunchHandleResult> HandleOvertimeInAsync(
     System.Data.IDbConnection connection,
     string employeeId,
     string companyId,
     DateTime punchTime,
-    DateTime overtimeDate)
+    DateTime overtimeDate,
+    string? deviceId)
     {
         var overtime = await connection.QueryFirstOrDefaultAsync<Overtime>(@"
         SELECT TOP 1
@@ -408,52 +430,56 @@ public class AttendancePollerService : BackgroundService
 
         if (overtime is null)
         {
-            _logger.LogWarning(
-                "OT IN ignored for employee {EmployeeId}: no overtime record found for {OvertimeDate}",
-                employeeId,
-                overtimeDate);
-
-            return;
+            _logger.LogWarning("OT IN ignored for {EmployeeId}: no overtime record found", employeeId);
+            return PunchHandleResult.Reject(
+                "OvertimeNotScheduled",
+                "No overtime is scheduled for this employee today.");
         }
 
         if (overtime.ActualOvertimeStartTime.HasValue)
         {
-            _logger.LogWarning(
-                "OT IN ignored for employee {EmployeeId}: actual overtime already started at {ActualStart}",
-                employeeId,
-                overtime.ActualOvertimeStartTime);
-
-            return;
+            _logger.LogWarning("OT IN ignored for {EmployeeId}: already started", employeeId);
+            return PunchHandleResult.Reject(
+                "DuplicateOvertimeIn",
+                "Overtime has already started for this employee.");
         }
 
         await connection.ExecuteAsync(@"
         UPDATE [dbo].[PayrollHRPayrollOvertimeDetail]
-        SET [ActualOvertimeStartTime] = @ActualStart
+        SET [ActualOvertimeStartTime] = @ActualStart,
+        [ActualOvertimeStartDeviceId] = @DeviceId
+
         WHERE [CompanyID] = @CompanyId
           AND [DivisionID] = 'DEFAULT'
           AND [DepartmentID] = 'DEFAULT'
           AND [EmployeeID] = @EmployeeId
-          AND [OvertimeDate] = @OvertimeDate",
+          AND [OvertimeDate] = @OvertimeDate
+          AND [OvertimeTypeID] = @OvertimeTypeId",
             new
             {
                 CompanyId = companyId,
                 EmployeeId = employeeId,
                 OvertimeDate = overtimeDate,
-                ActualStart = punchTime
+                ActualStart = punchTime,
+                DeviceId = deviceId
+
             });
 
         _logger.LogInformation(
             "OT IN recorded for employee {EmployeeId} at {PunchTime}",
             employeeId,
             punchTime);
+
+        return PunchHandleResult.Ok();
     }
 
-    private async Task HandleOvertimeOutAsync(
+    private async Task<PunchHandleResult> HandleOvertimeOutAsync(
     System.Data.IDbConnection connection,
     string employeeId,
     string companyId,
     DateTime punchTime,
-    DateTime overtimeDate)
+    DateTime overtimeDate,
+    string? deviceId)
     {
         var overtime = await connection.QueryFirstOrDefaultAsync<Overtime>(@"
         SELECT TOP 1
@@ -479,42 +505,34 @@ public class AttendancePollerService : BackgroundService
 
         if (overtime is null)
         {
-            _logger.LogWarning(
-                "OT OUT ignored for employee {EmployeeId}: no overtime record found for {OvertimeDate}",
-                employeeId,
-                overtimeDate);
-
-            return;
+            _logger.LogWarning("OT OUT ignored for {EmployeeId}: no overtime record", employeeId);
+            return PunchHandleResult.Reject(
+                "OvertimeNotScheduled",
+                "No overtime is scheduled for this employee today.");
         }
 
         if (!overtime.ActualOvertimeStartTime.HasValue)
         {
-            _logger.LogWarning(
-                "OT OUT ignored for employee {EmployeeId}: no OT IN has been recorded",
-                employeeId);
-
-            return;
+            _logger.LogWarning("OT OUT ignored for {EmployeeId}: no OT IN", employeeId);
+            return PunchHandleResult.Reject(
+                "OvertimeOutWithoutIn",
+                "Cannot end overtime: overtime has not started.");
         }
 
         if (overtime.ActualOvertimeEndTime.HasValue)
         {
-            _logger.LogWarning(
-                "OT OUT ignored for employee {EmployeeId}: actual overtime already ended at {ActualEnd}",
-                employeeId,
-                overtime.ActualOvertimeEndTime);
-
-            return;
+            _logger.LogWarning("OT OUT ignored for {EmployeeId}: already ended", employeeId);
+            return PunchHandleResult.Reject(
+                "DuplicateOvertimeOut",
+                "Overtime has already ended for this employee.");
         }
 
         if (punchTime <= overtime.ActualOvertimeStartTime.Value)
         {
-            _logger.LogWarning(
-                "OT OUT ignored for employee {EmployeeId}: punch time {PunchTime} is not after OT IN {ActualStart}",
-                employeeId,
-                punchTime,
-                overtime.ActualOvertimeStartTime);
-
-            return;
+            _logger.LogWarning("OT OUT ignored for {EmployeeId}: punch before OT IN", employeeId);
+            return PunchHandleResult.Reject(
+                "OvertimeOutBeforeIn",
+                "Cannot end overtime: punch time is before overtime start.");
         }
 
         var actualDuration =
@@ -524,6 +542,7 @@ public class AttendancePollerService : BackgroundService
         UPDATE [dbo].[PayrollHRPayrollOvertimeDetail]
         SET
             [ActualOvertimeEndTime] = @ActualEnd,
+            [ActualOvertimeEndDeviceId] = @DeviceId,
             [Duration] = @Duration
         WHERE [CompanyID] = @CompanyId
           AND [DivisionID] = 'DEFAULT'
@@ -536,7 +555,8 @@ public class AttendancePollerService : BackgroundService
                 EmployeeId = employeeId,
                 OvertimeDate = overtimeDate,
                 ActualEnd = punchTime,
-                Duration = actualDuration
+                Duration = actualDuration,
+                DeviceId = deviceId
             });
 
         _logger.LogInformation(
@@ -544,6 +564,8 @@ public class AttendancePollerService : BackgroundService
             employeeId,
             punchTime,
             actualDuration);
+
+        return PunchHandleResult.Ok();
     }
 
     private async Task<AttendanceStatusEvent> BuildAttendanceStatusEventAsync(
@@ -605,6 +627,9 @@ public class AttendancePollerService : BackgroundService
             or BreakIn
             or OtIn;
 
+        var departmentName = await ResolveDepartmentNameAsync(
+            connection, punch, companyId, CancellationToken.None);
+
         return new AttendanceStatusEvent
         {
             EmployeeId = payrollEmployee.EmployeeId,
@@ -612,7 +637,7 @@ public class AttendancePollerService : BackgroundService
             EmployeeName =
                 employeeName ?? $"Employee {payrollEmployee.EmployeeId}",
 
-            Department = "DEFAULT",
+            Department = departmentName,
 
             SiteId = siteId,
 
@@ -661,10 +686,10 @@ public class AttendancePollerService : BackgroundService
 
     private async Task PollDirectDevicesAsync(CancellationToken ct)
     {
-        var devices = await _biometricDeviceRepository.GetAllAsync(ct);
+        var devices = await _biometricDeviceRepository.GetAllForSyncAsync(ct);
 
         var activeDevices = devices
-            .Where(d => d.Enabled && d.AutomaticSync)
+            .Where(d => d.Enabled && d.AutomaticSync && !string.IsNullOrWhiteSpace(d.IpAddress))
             .ToList();
 
         if (activeDevices.Count == 0)
@@ -803,10 +828,29 @@ public class AttendancePollerService : BackgroundService
                 if (ct.IsCancellationRequested)
                     break;
 
-                await ProcessDirectPunchAsync(
+                var processed = await ProcessDirectPunchAsync(
                     punch,
                     deviceConfig,
-                    ct);
+                    ct
+                    );
+
+                if (!processed)
+                {
+                    _logger.LogWarning(
+                        "Direct punch was not successfully processed. " +
+                        "Device={DeviceId}, BiometricId={BiometricId}, PunchTime={PunchTime:O}. " +
+                        "Watermark will not advance so it can be retried.",
+                        deviceConfig.DeviceId,
+                        punch.BiometricId,
+                        punch.PunchTime);
+
+                    break;
+                }
+
+                //await ProcessDirectPunchAsync(
+                //    punch,
+                //    deviceConfig,
+                //    ct);
 
                 _directDeviceLastPunch[deviceKey] = punch.PunchTime;
             }
@@ -827,11 +871,13 @@ public class AttendancePollerService : BackgroundService
         }
     }
 
-    private async Task ProcessDirectPunchAsync(
+    private async Task<bool> ProcessDirectPunchAsync(
     AttendancePunch punch,
     BiometricDevice deviceConfig,
     CancellationToken ct)
     {
+        punch.DeviceId = deviceConfig.DeviceId;
+
         _logger.LogInformation(
             "Processing direct biometric punch. " +
             "Device={DeviceName}, BiometricId={BiometricId}, " +
@@ -868,7 +914,7 @@ public class AttendancePollerService : BackgroundService
                     Timestamp = DateTime.UtcNow.ToString("o")
                 });
 
-            return;
+            return false;
         }
 
         var companyId = deviceConfig.CompanyId;
@@ -894,7 +940,7 @@ public class AttendancePollerService : BackgroundService
                     Timestamp = DateTime.UtcNow.ToString("o")
                 });
 
-            return;
+            return false;
         }
 
         var siteId =
@@ -914,9 +960,11 @@ public class AttendancePollerService : BackgroundService
             companyId,
             siteId,
             ct);
+
+        return true;
     }
 
-    private async Task ProcessResolvedPunchAsync(
+    private async Task<bool> ProcessResolvedPunchAsync(
     AttendancePunch punch,
     PayrollEmployeeBiometric payrollEmployee,
     string employeeName,
@@ -939,70 +987,70 @@ public class AttendancePollerService : BackgroundService
             switch (punch.PunchState)
             {
                 case CheckIn:
+                    {
+                        var result = await HandleCheckInAsync(
+                            connection, punch, payrollEmployee, companyId, siteId, punchTime, attendanceDate);
 
-                    await HandleCheckInAsync(
-                        connection,
-                        punch,
-                        payrollEmployee,
-                        companyId,
-                        siteId,
-                        punchTime,
-                        attendanceDate);
-
-                    break;
+                        if (!result.Success)
+                        {
+                            await PublishRejectionAsync(payrollEmployee, employeeName, result);
+                            return true;
+                        }
+                        break;
+                    }
 
                 case CheckOut:
+                    {
+                        var result = await HandleCheckOutAsync(
+                            connection, punch, payrollEmployee.EmployeeId, companyId, punchTime, attendanceDate);
 
-                    await HandleCheckOutAsync(
-                        connection,
-                        punch,
-                        payrollEmployee.EmployeeId,
-                        companyId,
-                        punchTime,
-                        attendanceDate);
-
-                    break;
+                        if (!result.Success)
+                        {
+                            await PublishRejectionAsync(payrollEmployee, employeeName, result);
+                            return true;
+                        }
+                        break;
+                    }
 
                 case OtIn:
+                    {
+                        var result = await HandleOvertimeInAsync(
+                            connection, payrollEmployee.EmployeeId, companyId, punchTime, attendanceDate, punch.DeviceId);
 
-                    await HandleOvertimeInAsync(
-                        connection,
-                        payrollEmployee.EmployeeId,
-                        companyId,
-                        punchTime,
-                        attendanceDate);
-
-                    break;
+                        if (!result.Success)
+                        {
+                            await PublishRejectionAsync(payrollEmployee, employeeName, result);
+                            return true;
+                        }
+                        break;
+                    }
 
                 case OtOut:
+                    {
+                        var result = await HandleOvertimeOutAsync(
+                            connection, payrollEmployee.EmployeeId, companyId, punchTime, attendanceDate, punch.DeviceId);
 
-                    await HandleOvertimeOutAsync(
-                        connection,
-                        payrollEmployee.EmployeeId,
-                        companyId,
-                        punchTime,
-                        attendanceDate);
-
-                    break;
+                        if (!result.Success)
+                        {
+                            await PublishRejectionAsync(payrollEmployee, employeeName, result);
+                            return true;
+                        }
+                        break;
+                    }
 
                 case BreakIn:
-
                     _logger.LogInformation(
                         "Break-in punch received for biometric ID {BiometricId} at {PunchTime}",
-                        punch.BiometricId,
-                        punchTime);
-
-                    break;
+                        punch.BiometricId, punchTime);
+                    return true;
 
                 default:
-
                     _logger.LogWarning(
                         "Unknown punch state {PunchState} received for biometric ID {BiometricId}",
-                        punch.PunchState,
-                        punch.BiometricId);
-
-                    break;
+                        punch.PunchState, punch.BiometricId);
+                    return true;
             }
+
         }
         catch (Exception ex)
         {
@@ -1018,7 +1066,7 @@ public class AttendancePollerService : BackgroundService
         }
 
         if (!dbWriteSucceeded)
-            return;
+            return false;
 
         var evt =
             await BuildAttendanceStatusEventAsync(
@@ -1032,5 +1080,77 @@ public class AttendancePollerService : BackgroundService
                 attendanceDate);
 
         await _publisher.PublishAsync(evt);
+
+        return true;
     }
+
+    private async Task PublishRejectionAsync(
+    PayrollEmployeeBiometric payrollEmployee,
+    string employeeName,
+    PunchHandleResult result)
+    {
+        if (result.Success || string.IsNullOrWhiteSpace(result.ReasonCode))
+            return;
+
+        await _publisher.PublishAlertAsync(new AttendanceProcessingAlert
+        {
+            EmployeeCode = payrollEmployee.EmployeeId,
+            EmployeeName = employeeName,
+            Reason = result.ReasonCode,
+            Message = result.Message ?? "Punch was ignored.",
+            Timestamp = DateTime.UtcNow.ToString("o")
+        });
+    }
+
+    private async Task<string?> ResolveDepartmentNameAsync(
+    System.Data.IDbConnection connection,
+    AttendancePunch punch,
+    string companyId,
+    CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(punch.BiometricId) &&
+            _employeeCache.TryGetValue(punch.BiometricId, out var zkEmployee))
+        {
+            var zkDept = zkEmployee.Department?.DeptName;
+            if (!string.IsNullOrWhiteSpace(zkDept))
+                return zkDept;
+        }
+
+        var deptName = await connection.QueryFirstOrDefaultAsync<string?>(@"
+        SELECT TOP 1 d.[DepartmentName]
+        FROM [dbo].[PayrollEmployees] e
+        INNER JOIN [dbo].[Departments] d
+            ON d.[CompanyID] = e.[CompanyID]
+           AND d.[DepartmentID] = e.[EmployeeDepartmentID]
+        WHERE e.[CompanyID] = @CompanyId
+          AND e.[EmployeeBiometricID] = @BiometricId",
+            new { CompanyId = companyId, BiometricId = punch.BiometricId });
+
+        return string.IsNullOrWhiteSpace(deptName) ? null : deptName;
+    }
+
+    private void PruneSeenPunches()
+    {
+        var cutoff = DateTime.UtcNow.AddHours(-24);
+        foreach (var kvp in _seenPunches)
+        {
+            if (kvp.Value < cutoff)
+                _seenPunches.TryRemove(kvp.Key, out _);
+        }
+    }
+
+    //private string? ResolveDepartmentName(string employeeId)
+    //{
+    //    if (string.IsNullOrWhiteSpace(employeeId))
+    //        return null;
+
+    //    if (!_employeeCache.TryGetValue(employeeId, out var employee))
+    //        return null;
+
+    //    var departmentName = employee.Department?.DeptName;
+
+    //    return string.IsNullOrWhiteSpace(departmentName)
+    //        ? null
+    //        : departmentName;
+    //}
 }
