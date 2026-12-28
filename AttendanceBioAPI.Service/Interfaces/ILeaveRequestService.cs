@@ -1,4 +1,4 @@
-﻿using AttendanceBioApi.Models;
+using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Common.Filtering;
 using AttendanceBioAPI.Data.Models;
@@ -25,4 +25,10 @@ public interface ILeaveRequestService
     Task<(bool Success, string Message)> CancelAsync(string requestId);
 
     Task<(bool Success, string Message)> DeleteAsync(string requestId);
+
+    /// <summary>Pending requests the current user can approve or reject now.</summary>
+    Task<IReadOnlyList<AttendanceBioAPI.Data.Models.LeaveRequest>> GetAwaitingMeAsync();
+
+    /// <summary>Null when the request does not exist or the user may not see it.</summary>
+    Task<IReadOnlyList<AttendanceBioAPI.Data.Models.ProgressStep>?> GetProgressAsync(string requestId);
 }

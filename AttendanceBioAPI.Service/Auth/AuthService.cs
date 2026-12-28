@@ -5,7 +5,7 @@ using AttendanceBioAPI.Service.Interfaces;
 using AttendanceBioAPI.Service.Security;
 using AttendanceBioAPI.Service.ViewModels.Auth;
 using Microsoft.Extensions.Options;
-using PowerAPI.Service.Helper;
+using AttendanceBioAPI.Service.Helpers;
 using System.Security.Cryptography;
 
 namespace AttendanceBioAPI.Service.Auth;
@@ -111,10 +111,22 @@ public class AuthService : IAuthService
             refreshToken,
             refreshTokenExpiry);
 
+        try
+        {
+            await _userRepository.RecordLoginAsync(user.CompanyId, user.DivisionId, user.DepartmentId, user.Username);
+        }
+        catch (Exception ex)
+        {
+            // The sign-in history must not stop anyone signing in.
+            System.Diagnostics.Trace.TraceWarning($"Could not record the sign-in for {user.Username}: {ex.Message}");
+        }
+
         var response = new LoginResponse
         {
             AccessToken = accessToken,
             ExpiresAt = expiresAt,
+            RefreshToken = refreshToken,
+            RefreshTokenExpiry = refreshTokenExpiry,
             User = ToUserProfile(user)
         };
 
@@ -188,6 +200,8 @@ public class AuthService : IAuthService
         {
             AccessToken = accessToken,
             ExpiresAt = expiresAt,
+            RefreshToken = newRefreshToken,
+            RefreshTokenExpiry = newRefreshTokenExpiry,
             User = ToUserProfile(user)
         };
 

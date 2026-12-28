@@ -22,5 +22,6 @@ public interface ICurrentUserService
     int? RoleId { get; }
 
     AuthenticatedUser GetCurrentUser();
-}
 
+    string GetCompanyId(System.Security.Claims.ClaimsPrincipal user);
+}

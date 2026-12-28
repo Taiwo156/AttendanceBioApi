@@ -1,4 +1,4 @@
-﻿using AttendanceBioApi.Data.Database;
+using AttendanceBioApi.Data.Database;
 using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Common.Filtering;
@@ -61,7 +61,7 @@ public class LeaveRequestRepository : ILeaveRequestRepository
 
     public async Task<QueryFilterResult<LeaveRequest>> GetAllAsync(
         string companyId, string divisionId, string departmentId,
-        ListFilterRequest request, CancellationToken ct = default)
+        ListFilterRequest request, string? onlyEmployeeId = null, CancellationToken ct = default)
     {
         using var connection = _sqlConnectionFactory.Create();
         await connection.OpenAsync(ct);
@@ -79,6 +79,12 @@ public class LeaveRequestRepository : ILeaveRequestRepository
         );
 
         var where = _queryFilterBuilder.BuildWhereClause(request, config, parameters);
+        if (onlyEmployeeId is not null)
+        {
+            // Kept separate from caller-supplied filters so it cannot be overridden.
+            parameters.Add("OwnEmployeeId", onlyEmployeeId);
+        }
+        var ownClause = onlyEmployeeId is null ? "" : " AND d.EmployeeID = @OwnEmployeeId";
         var orderBy = _queryFilterBuilder.BuildOrderBy(request, config);
         if (string.IsNullOrWhiteSpace(orderBy))
             orderBy = " ORDER BY d.EnteredDate DESC";
@@ -89,6 +95,7 @@ public class LeaveRequestRepository : ILeaveRequestRepository
             WHERE d.CompanyID = @CompanyId
               AND d.DivisionID = @DivisionId
               AND d.DepartmentID = @DepartmentId
+              {ownClause}
             {where}
             {orderBy}
             {pagination};
@@ -108,6 +115,7 @@ public class LeaveRequestRepository : ILeaveRequestRepository
             WHERE d.CompanyID = @CompanyId
               AND d.DivisionID = @DivisionId
               AND d.DepartmentID = @DepartmentId
+              {ownClause}
             {where};
             """;
 
@@ -121,6 +129,21 @@ public class LeaveRequestRepository : ILeaveRequestRepository
             Page = request.Page,
             Limit = request.Limit
         };
+    }
+
+    public async Task<IReadOnlyList<LeaveRequest>> GetPendingAsync(
+        string companyId, string divisionId, string departmentId)
+    {
+        using var connection = _sqlConnectionFactory.Create();
+
+        return (await connection.QueryAsync<LeaveRequest>($"""
+            {SelectClause}
+            WHERE d.CompanyID = @CompanyId
+              AND d.DivisionID = @DivisionId
+              AND d.DepartmentID = @DepartmentId
+              AND d.Status = 'Pending'
+            ORDER BY d.EnteredDate
+            """, new { CompanyId = companyId, DivisionId = divisionId, DepartmentId = departmentId })).ToList();
     }
 
     public async Task<LeaveRequest?> GetByIdAsync(
@@ -350,7 +373,9 @@ public class LeaveRequestRepository : ILeaveRequestRepository
             WHERE CompanyID = @CompanyId
               AND DivisionID = @DivisionId
               AND DepartmentID = @DepartmentId
-              AND HeaderLeaveID = @RequestId;";
+              AND HeaderLeaveID = @RequestId
+              AND Status = 'Pending';
+            SELECT @@ROWCOUNT;";
 
         using var connection = _sqlConnectionFactory.Create();
         await connection.OpenAsync();
@@ -368,14 +393,14 @@ public class LeaveRequestRepository : ILeaveRequestRepository
                 DecidedBy = decidedBy
             };
 
-            var h = await connection.ExecuteAsync(headerSql, p, transaction);
-            var d = await connection.ExecuteAsync(detailSql, p, transaction);
-
-            if (h == 0 || d == 0)
+            // The detail row is claimed first so two decisions cannot both move the balance.
+            if (await connection.ExecuteScalarAsync<int>(detailSql, p, transaction) == 0)
             {
                 await transaction.RollbackAsync();
                 return false;
             }
+
+            await connection.ExecuteAsync(headerSql, p, transaction);
 
             // Fetch the request details for the balance update
             var detail = await connection.QuerySingleAsync<(string LeaveType, string EmployeeId, DateTime DateFrom, int? LeaveDays)>(@"
@@ -425,7 +450,9 @@ public class LeaveRequestRepository : ILeaveRequestRepository
             WHERE CompanyID = @CompanyId
               AND DivisionID = @DivisionId
               AND DepartmentID = @DepartmentId
-              AND HeaderLeaveID = @RequestId;";
+              AND HeaderLeaveID = @RequestId
+              AND Status = 'Pending';
+            SELECT @@ROWCOUNT;";
 
         using var connection = _sqlConnectionFactory.Create();
         await connection.OpenAsync();
@@ -444,14 +471,14 @@ public class LeaveRequestRepository : ILeaveRequestRepository
                 Reason = reason
             };
 
-            var h = await connection.ExecuteAsync(headerSql, p, transaction);
-            var d = await connection.ExecuteAsync(detailSql, p, transaction);
-
-            if (h == 0 || d == 0)
+            // The detail row is claimed first so two decisions cannot both move the balance.
+            if (await connection.ExecuteScalarAsync<int>(detailSql, p, transaction) == 0)
             {
                 await transaction.RollbackAsync();
                 return false;
             }
+
+            await connection.ExecuteAsync(headerSql, p, transaction);
 
             var detail = await connection.QuerySingleAsync<(string LeaveType, string EmployeeId, DateTime DateFrom, int? LeaveDays)>(@"
                 SELECT LeaveType, EmployeeID AS EmployeeId, DateFrom, LeaveDays
@@ -577,10 +604,11 @@ public class LeaveRequestRepository : ILeaveRequestRepository
               AND DepartmentID = @DepartmentId AND HeaderLeaveID = @RequestId;",
                 p, transaction);
 
-            var h = await connection.ExecuteAsync(@"
+            var h = await connection.ExecuteScalarAsync<int>(@"
             DELETE FROM dbo.PayrollHRPayrollLeaveHeader
             WHERE CompanyID = @CompanyId AND DivisionID = @DivisionId
-              AND DepartmentID = @DepartmentId AND LeaveID = @RequestId;",
+              AND DepartmentID = @DepartmentId AND LeaveID = @RequestId;
+            SELECT @@ROWCOUNT;",
                 p, transaction);
 
             await transaction.CommitAsync();

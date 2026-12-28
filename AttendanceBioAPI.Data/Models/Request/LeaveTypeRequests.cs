@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -18,6 +18,7 @@ namespace AttendanceBioAPI.Data.Models.Request
         public string? PayTypeID { get; set; }
         public bool CarryOver { get; set; }
         public bool ActiveYN { get; set; } = true;
+        public bool ExcludeWeekends { get; set; }
     }
 
     public class UpdateLeaveTypeRequest
@@ -33,5 +34,6 @@ namespace AttendanceBioAPI.Data.Models.Request
         public string? PayTypeID { get; set; }
         public bool CarryOver { get; set; }
         public bool ActiveYN { get; set; }
+        public bool ExcludeWeekends { get; set; }
     }
 }

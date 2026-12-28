@@ -1,4 +1,6 @@
-﻿using AttendanceBioAPI.Data.Interfaces;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioAPI.Data.Interfaces;
 using AttendanceBioAPI.Service.Interfaces;
 using AttendanceBioAPI.Service;
 using AttendanceBioApi.Data.Database;
@@ -23,6 +25,7 @@ public class PunchesController : ControllerBase
     }
 
     [HttpGet("punches")]
+    [HasPermission(Permissions.AttendanceView)]
     public async Task<IActionResult> Get([FromQuery] string employeeId, [FromQuery] DateTime date, CancellationToken ct)
     {
         var user = _currentUser.GetCurrentUser();

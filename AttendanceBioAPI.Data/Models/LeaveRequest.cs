@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -32,5 +32,11 @@ namespace AttendanceBioAPI.Data.Models
         public string? DecidedBy { get; set; }
         public DateTime? DecidedAt { get; set; }
         public string? DecisionReason { get; set; }
+
+        /// <summary>Who a pending request is waiting for.</summary>
+        public string? WaitingFor { get; set; }
+
+        /// <summary>Whether the current user may approve or reject it now.</summary>
+        public bool CanDecide { get; set; }
     }
 }

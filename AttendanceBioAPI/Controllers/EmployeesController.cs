@@ -1,4 +1,6 @@
-﻿using AttendanceBioApi.Common.Responses;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Models.Requests;
 using AttendanceBioAPI.Service.Interfaces;
@@ -21,6 +23,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(Permissions.EmployeesView)]
     public async Task<IActionResult> GetAll(
     [FromQuery] ListFilterRequest request,
     CancellationToken cancellationToken)
@@ -42,6 +45,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpGet("{employeeId}")]
+    [HasPermission(Permissions.EmployeesView)]
     public async Task<IActionResult> GetById(string employeeId)
     {
         var employee = await _employeeService.GetByIdAsync(employeeId);
@@ -67,6 +71,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpPost]
+    [HasPermission(Permissions.EmployeesManage)]
     public async Task<IActionResult> Create(
     [FromBody] CreateEmployeeRequest request)
     {
@@ -99,6 +104,7 @@ public class EmployeesController : ControllerBase
 
 
     [HttpPost("bulk")]
+    [HasPermission(Permissions.EmployeesManage)]
     public async Task<ActionResult<StatusMessage<IReadOnlyList<BulkEmployeeCreateResult>>>>
         CreateBulk([FromBody] List<CreateEmployeeRequest> requests)
     {
@@ -148,6 +154,7 @@ public class EmployeesController : ControllerBase
 
 
     [HttpPut("{employeeId}")]
+    [HasPermission(Permissions.EmployeesManage)]
     public async Task<IActionResult> Update(
         string employeeId,
         [FromBody] UpdateEmployeeRequest request)
@@ -177,6 +184,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpDelete("{employeeId}")]
+    [HasPermission(Permissions.EmployeesManage)]
     public async Task<IActionResult> Delete(string employeeId)
     {
         var result = await _employeeService.DeleteAsync(employeeId);
@@ -202,6 +210,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpGet("line-manager-candidates")]
+    [HasPermission(Permissions.EmployeesManage)]
     public async Task<IActionResult> GetLineManagerCandidates(
     [FromQuery] string? excludeEmployeeId,
     CancellationToken cancellationToken)

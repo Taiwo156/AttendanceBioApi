@@ -1,4 +1,4 @@
-﻿using AttendanceBioApi.Models;
+using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Common.Filtering;
 using AttendanceBioAPI.Data.Models;
@@ -10,7 +10,9 @@ public interface ILeaveRequestRepository
 {
     Task<QueryFilterResult<LeaveRequest>> GetAllAsync(
         string companyId, string divisionId, string departmentId,
-        ListFilterRequest request, CancellationToken ct = default);
+        ListFilterRequest request, string? onlyEmployeeId = null, CancellationToken ct = default);
+
+    Task<IReadOnlyList<LeaveRequest>> GetPendingAsync(string companyId, string divisionId, string departmentId);
 
     Task<LeaveRequest?> GetByIdAsync(
         string companyId, string divisionId, string departmentId, string requestId);

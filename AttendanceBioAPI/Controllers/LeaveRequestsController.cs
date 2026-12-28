@@ -1,4 +1,6 @@
-﻿using AttendanceBioApi.Common.Responses;
+using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Models.Request;
 using AttendanceBioAPI.Data.Models.Requests;
@@ -21,6 +23,7 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(Permissions.LeaveView, Permissions.LeaveSelf)]
     public async Task<IActionResult> GetAll(
         [FromQuery] ListFilterRequest request,
         CancellationToken cancellationToken)
@@ -39,7 +42,46 @@ public class LeaveRequestsController : ControllerBase
         });
     }
 
+    [HttpGet("awaiting-me")]
+    public async Task<IActionResult> AwaitingMe()
+    {
+        var items = await _service.GetAwaitingMeAsync();
+
+        return Ok(new StatusMessage<object>
+        {
+            Status = "Success",
+            Code = "200",
+            Message = "Requests awaiting your approval.",
+            Data = items,
+            Total = items.Count
+        });
+    }
+
+    [HttpGet("{requestId}/approvals")]
+    public async Task<IActionResult> Approvals(string requestId)
+    {
+        var steps = await _service.GetProgressAsync(requestId);
+
+        if (steps is null)
+            return NotFound(new StatusMessage<object>
+            {
+                Status = "Failed",
+                Code = "404",
+                Message = "Leave request not found.",
+                Data = null
+            });
+
+        return Ok(new StatusMessage<object>
+        {
+            Status = "Success",
+            Code = "200",
+            Message = "Approval progress retrieved.",
+            Data = steps
+        });
+    }
+
     [HttpGet("{requestId}")]
+    [HasPermission(Permissions.LeaveView, Permissions.LeaveSelf)]
     public async Task<IActionResult> GetById(string requestId)
     {
         var item = await _service.GetByIdAsync(requestId);
@@ -63,6 +105,7 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpPost]
+    [HasPermission(Permissions.LeaveManage, Permissions.LeaveSelf)]
     public async Task<IActionResult> Create([FromBody] CreateLeaveRequest request)
     {
         var result = await _service.CreateAsync(request);
@@ -86,6 +129,7 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpPut("{requestId}")]
+    [HasPermission(Permissions.LeaveManage, Permissions.LeaveSelf)]
     public async Task<IActionResult> Update(
         string requestId,
         [FromBody] UpdateLeaveRequest request)
@@ -159,6 +203,7 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpPatch("{requestId}/cancel")]
+    [HasPermission(Permissions.LeaveManage, Permissions.LeaveSelf)]
     public async Task<IActionResult> Cancel(string requestId)
     {
         var result = await _service.CancelAsync(requestId);
@@ -182,6 +227,7 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpDelete("{requestId}")]
+    [HasPermission(Permissions.LeaveManage)]
     public async Task<IActionResult> Delete(string requestId)
     {
         var result = await _service.DeleteAsync(requestId);

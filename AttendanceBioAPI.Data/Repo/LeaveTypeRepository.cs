@@ -1,4 +1,4 @@
-﻿using AttendanceBioApi.Data.Database;
+using AttendanceBioApi.Data.Database;
 using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Common.Filtering;
@@ -64,7 +64,8 @@ public class LeaveTypeRepository : ILeaveTypeRepository
                 lt.LeaveGender,
                 lt.PayTypeID,
                 lt.CarryOver,
-                lt.ActiveYN
+                lt.ActiveYN,
+                lt.ExcludeWeekends
             FROM dbo.PayrollHRPayrollLeaveType lt
             WHERE lt.CompanyID = @CompanyId
               AND lt.DivisionID = @DivisionId
@@ -118,7 +119,8 @@ public class LeaveTypeRepository : ILeaveTypeRepository
                 LeaveGender,
                 PayTypeID,
                 CarryOver,
-                ActiveYN
+                ActiveYN,
+                ExcludeWeekends
             FROM dbo.PayrollHRPayrollLeaveType
             WHERE CompanyID = @CompanyId
               AND DivisionID = @DivisionId
@@ -170,13 +172,13 @@ public class LeaveTypeRepository : ILeaveTypeRepository
                  Description, Payable, OnPayroll, CalcOnLeaveDays,
                  MaximumDays, MaxWorkingdays, UsagePeriod,
                  BranchCode, LeaveGender, PayTypeID,
-                 CarryOver, ActiveYN)
+                 CarryOver, ActiveYN, ExcludeWeekends)
             VALUES
                 (@CompanyId, @DivisionId, @DepartmentId, @LeaveTypeId,
                  @Description, @Payable, @OnPayroll, @CalcOnLeaveDays,
                  @MaximumDays, @MaxWorkingdays, @UsagePeriod,
                  @BranchCode, @LeaveGender, @PayTypeID,
-                 @CarryOver, @ActiveYN)";
+                 @CarryOver, @ActiveYN, @ExcludeWeekends)";
 
         using var connection = _sqlConnectionFactory.Create();
         await connection.OpenAsync();
@@ -207,7 +209,8 @@ public class LeaveTypeRepository : ILeaveTypeRepository
                 LeaveGender = @LeaveGender,
                 PayTypeID = @PayTypeID,
                 CarryOver = @CarryOver,
-                ActiveYN = @ActiveYN
+                ActiveYN = @ActiveYN,
+                ExcludeWeekends = @ExcludeWeekends
             WHERE CompanyID = @CompanyId
               AND DivisionID = @DivisionId
               AND DepartmentID = @DepartmentId

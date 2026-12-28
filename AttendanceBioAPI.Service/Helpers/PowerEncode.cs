@@ -1,4 +1,4 @@
-﻿namespace PowerAPI.Service.Helper
+﻿namespace AttendanceBioAPI.Service.Helpers
 {
     public class PowerEncode
     {

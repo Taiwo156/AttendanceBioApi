@@ -1,3 +1,5 @@
+using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
 using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
@@ -39,6 +41,7 @@ public class AttendanceController : ControllerBase
     }
 
     [HttpGet("current-status")]
+    [HasPermission(Permissions.AttendanceView)]
     public async Task<IActionResult> GetCurrentStatus([FromQuery] string? deviceId)
     {
         try
@@ -69,6 +72,7 @@ public class AttendanceController : ControllerBase
     }
 
     [HttpGet("report")]
+    [HasPermission(Permissions.ReportsView)]
     public async Task<IActionResult> GetReport([FromQuery] string from, [FromQuery] string to, [FromQuery] string? employeeId, [FromQuery] string? deviceId)
     {
         if (string.IsNullOrWhiteSpace(from) ||
@@ -146,6 +150,7 @@ public class AttendanceController : ControllerBase
 
 
     [HttpGet("leaves")]
+    [HasPermission(Permissions.LeaveView)]
     public async Task<IActionResult> GetLeaves(
         [FromQuery] string? startDate,
         [FromQuery] string? endDate)
@@ -179,6 +184,7 @@ public class AttendanceController : ControllerBase
     }
 
     [HttpGet("sites")]
+    [HasPermission(Permissions.AttendanceView)]
     public async Task<IActionResult> GetAttendanceSites(
         [FromQuery] ListFilterRequest request,
         CancellationToken cancellationToken)

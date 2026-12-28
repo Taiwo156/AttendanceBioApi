@@ -23,6 +23,14 @@ public class CurrentUserService : ICurrentUserService
         return User.FindFirst(claimType)?.Value;
     }
 
+    /// <summary>
+    /// Extract company ID from claims principal (used by services that don't use HttpContext).
+    /// </summary>
+    public string GetCompanyId(ClaimsPrincipal user)
+    {
+        return user?.FindFirstValue("companyId") ?? string.Empty;
+    }
+
     public bool IsAuthenticated =>
         User.Identity?.IsAuthenticated == true;
 

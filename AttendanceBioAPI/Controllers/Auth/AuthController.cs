@@ -41,8 +41,7 @@ public class AuthController : ControllerBase
             });
         }
 
-        var user = result.Response!.User;
-
+        SetRefreshCookie(result.Response!);
 
         return Ok(new StatusMessage<LoginResponse>
         {
@@ -76,7 +75,7 @@ public class AuthController : ControllerBase
 
         if (!result.Success)
         {
-            Response.Cookies.Delete(RefreshTokenCookie);
+            Response.Cookies.Delete(RefreshTokenCookie, RefreshCookieOptions());
 
             return Unauthorized(new StatusMessage<object>
             {
@@ -86,6 +85,8 @@ public class AuthController : ControllerBase
                 Data = null
             });
         }
+
+        SetRefreshCookie(result.Response!);
 
         return Ok(new StatusMessage<LoginResponse>
         {
@@ -104,7 +105,7 @@ public class AuthController : ControllerBase
 
         await _authService.LogoutAsync(user);
 
-        Response.Cookies.Delete(RefreshTokenCookie);
+        Response.Cookies.Delete(RefreshTokenCookie, RefreshCookieOptions());
 
         return Ok(new StatusMessage<object>
         {
@@ -129,4 +130,20 @@ public class AuthController : ControllerBase
             Data = user
         });
     }
+
+    private void SetRefreshCookie(LoginResponse response)
+    {
+        var options = RefreshCookieOptions();
+        options.Expires = response.RefreshTokenExpiry;
+        Response.Cookies.Append(RefreshTokenCookie, response.RefreshToken, options);
+    }
+
+    // Lax: other websites cannot use the cookie, even while CORS allows any origin.
+    private CookieOptions RefreshCookieOptions() => new()
+    {
+        HttpOnly = true,
+        Secure = Request.IsHttps,
+        SameSite = SameSiteMode.Lax,
+        Path = "/api/auth"
+    };
 }

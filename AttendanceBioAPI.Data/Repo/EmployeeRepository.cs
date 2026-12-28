@@ -1,4 +1,5 @@
-﻿using AttendanceBioApi.Data.Database;
+﻿using System.Security.Cryptography;
+using AttendanceBioApi.Data.Database;
 using AttendanceBioApi.Models;
 using AttendanceBioAPI.Data.Common.Filtering;
 using AttendanceBioAPI.Data.Helpers;
@@ -231,6 +232,9 @@ public class EmployeeRepository : IEmployeeRepository
         return count > 0;
     }
 
+    private const string PasswordCharacters =
+        "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
     public async Task<bool> CreateAsync(Employee employee)
     {
         if (!string.IsNullOrWhiteSpace(employee.EmployeeBiometricId))
@@ -240,12 +244,23 @@ public class EmployeeRepository : IEmployeeRepository
             employee.LineManagerEmployeeId = null;
 
         const string checkExistsSql = @"
-        SELECT COUNT(1)
+        DECLARE @Count int;
+
+        SELECT @Count = COUNT(1)
         FROM dbo.PayrollEmployees
         WHERE CompanyID = @CompanyId
           AND DivisionID = @DivisionId
           AND DepartmentID = @DepartmentId
-          AND EmployeeID = @EmployeeId;";
+          AND EmployeeID = @EmployeeId;
+
+        SELECT @Count = @Count + COUNT(1)
+        FROM dbo.Users
+        WHERE CompanyID = @CompanyId
+          AND DivisionID = @DivisionId
+          AND DepartmentID = @DepartmentId
+          AND Username = @EmployeeId;
+
+        SELECT @Count;";
 
         const string insertSql = @"
         INSERT INTO dbo.PayrollEmployees
@@ -255,7 +270,7 @@ public class EmployeeRepository : IEmployeeRepository
             EmployeeEmailAddress, EmployeePhone, EmployeeDepartmentID, Department,
             HireDate, Birthday, GenderID, DesignationID, BranchCode,
             EmployeeBiometricID, ActiveYN,
-            LineManagerEmployeeID
+            LineManagerEmployeeID, EmployeePassword
         )
         VALUES
         (
@@ -264,7 +279,7 @@ public class EmployeeRepository : IEmployeeRepository
             @EmployeeEmailAddress, @EmployeePhone, @EmployeeDepartmentId, @Department,
             @HireDate, @Birthday, @GenderId, @DesignationId, @BranchCode,
             @EmployeeBiometricId, @ActiveYN,
-            @LineManagerEmployeeId
+            @LineManagerEmployeeId, @UnusablePassword
         );";
 
         using var connection = _sqlConnectionFactory.Create();
@@ -292,6 +307,7 @@ public class EmployeeRepository : IEmployeeRepository
             if (string.IsNullOrWhiteSpace(employee.EmployeeBiometricId))
                 employee.EmployeeBiometricId = employee.EmployeeId;
 
+            // Inserting an employee under an existing login would overwrite that login.
             var exists = await connection.ExecuteScalarAsync<int>(
                 checkExistsSql,
                 new
@@ -309,7 +325,11 @@ public class EmployeeRepository : IEmployeeRepository
                 return false;
             }
 
-            await connection.ExecuteAsync(insertSql, employee, transaction);
+            // Without a value the column defaults to a known password, and type 'User' rows get a login.
+            var parameters = new DynamicParameters(employee);
+            parameters.Add("UnusablePassword", RandomNumberGenerator.GetString(PasswordCharacters, 15));
+
+            await connection.ExecuteAsync(insertSql, parameters, transaction);
             await transaction.CommitAsync();
             return true;
         }

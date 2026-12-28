@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -22,5 +22,8 @@ namespace AttendanceBioAPI.Data.Models
         public string? PayTypeID { get; set; }
         public bool? CarryOver { get; set; }
         public bool? ActiveYN { get; set; }
+
+        /// <summary>Saturdays and Sundays do not count as leave days.</summary>
+        public bool? ExcludeWeekends { get; set; }
     }
 }

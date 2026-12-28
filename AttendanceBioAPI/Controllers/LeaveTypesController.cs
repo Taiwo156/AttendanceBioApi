@@ -1,4 +1,6 @@
-﻿using AttendanceBioApi.Common.Responses;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Models.Request;
 using AttendanceBioAPI.Data.Models.Requests;
@@ -21,6 +23,7 @@ public class LeaveTypesController : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(Permissions.LeaveView, Permissions.LeaveSelf)]
     public async Task<IActionResult> GetAll(
         [FromQuery] ListFilterRequest request,
         CancellationToken cancellationToken)
@@ -40,6 +43,7 @@ public class LeaveTypesController : ControllerBase
     }
 
     [HttpGet("{leaveTypeId}")]
+    [HasPermission(Permissions.LeaveView, Permissions.LeaveSelf)]
     public async Task<IActionResult> GetById(string leaveTypeId)
     {
         var leaveType = await _service.GetByIdAsync(leaveTypeId);
@@ -63,6 +67,7 @@ public class LeaveTypesController : ControllerBase
     }
 
     [HttpPost]
+    [HasPermission(Permissions.LeaveManage)]
     public async Task<IActionResult> Create([FromBody] CreateLeaveTypeRequest request)
     {
         var result = await _service.CreateAsync(request);
@@ -86,6 +91,7 @@ public class LeaveTypesController : ControllerBase
     }
 
     [HttpPut("{leaveTypeId}")]
+    [HasPermission(Permissions.LeaveManage)]
     public async Task<IActionResult> Update(
         string leaveTypeId,
         [FromBody] UpdateLeaveTypeRequest request)
@@ -111,6 +117,7 @@ public class LeaveTypesController : ControllerBase
     }
 
     [HttpDelete("{leaveTypeId}")]
+    [HasPermission(Permissions.LeaveManage)]
     public async Task<IActionResult> Delete(string leaveTypeId)
     {
         var result = await _service.DeleteAsync(leaveTypeId);

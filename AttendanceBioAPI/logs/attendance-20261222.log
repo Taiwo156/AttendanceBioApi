@@ -1,0 +1,242 @@
+2026-12-22 09:48:09 [INF] AttendanceBioAPI.Service.RedisSubscriberService: Redis attendance broadcast subscriber starting
+2026-12-22 09:48:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request POST http://localhost:8088/api-token-auth/
+2026-12-22 09:48:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request POST http://localhost:8088/api-token-auth/
+2026-12-22 09:48:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request POST http://localhost:8088/api-token-auth/
+2026-12-22 09:48:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request POST http://localhost:8088/api-token-auth/
+2026-12-22 09:48:09 [INF] AttendanceBioAPI.Service.RedisSubscriberService: Redis subscriptions active: attendance:live, attendance:alerts
+2026-12-22 09:48:10 [INF] Microsoft.Hosting.Lifetime: Now listening on: http://0.0.0.0:5169
+2026-12-22 09:48:10 [INF] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-22 09:48:10 [INF] Microsoft.Hosting.Lifetime: Hosting environment: Development
+2026-12-22 09:48:10 [INF] Microsoft.Hosting.Lifetime: Content root path: C:\Users\Admin\Documents\development\AttendanceBioApi\AttendanceBioApi
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 4235.9312ms - 200
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 4246.2329ms - 200
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 4370.2272ms - 200
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 4370.2242ms - 200
+2026-12-22 09:48:13 [INF] AttendanceBioAPI.Service.ZkbioService: Logged in to ZKBio Time
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/departments/
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/departments/
+2026-12-22 09:48:13 [INF] AttendanceBioAPI.Service.ZkbioService: Logged in to ZKBio Time
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:48:13 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:48:14 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 1099.5951ms - 200
+2026-12-22 09:48:14 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 1100.0278ms - 200
+2026-12-22 09:48:15 [INF] AttendanceBioAPI.Service.CompanyResolutionService: Cached 8 ZKBio departments
+2026-12-22 09:48:15 [INF] AttendanceBioAPI.Service.CompanyResolutionService: Cached 2 biometric site to CompanyID mappings
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 2347.645ms - 200
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 2348.0751ms - 200
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 446.7462ms - 200
+2026-12-22 09:48:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 447.2102ms - 200
+2026-12-22 09:48:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Cached 16 ZKBio employees
+2026-12-22 09:48:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Waiting for CompanyResolutionService to complete its first refresh...
+2026-12-22 09:48:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: CompanyResolutionService ready — starting punch polling.
+2026-12-22 09:48:31 [INF] AttendanceBioApi.Controllers.AttendanceController: Attendance sites retrieved. Count=1
+2026-12-22 09:48:31 [INF] AttendanceBioApi.Controllers.AttendanceController: Attendance sites retrieved. Count=1
+2026-12-22 09:48:31 [WRN] Microsoft.AspNetCore.Http.Connections.Internal.HttpConnectionDispatcher: The name of the user changed from '(null)' to '(null)'.
+2026-12-22 09:48:31 [WRN] Microsoft.AspNetCore.Http.Connections.Internal.HttpConnectionDispatcher: The name of the user changed from '(null)' to '(null)'.
+2026-12-22 09:48:31 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client connected: oJu8yusTTFfsVtoBXrJ4ew
+2026-12-22 09:48:31 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew attempting to join site:LAGOS
+2026-12-22 09:48:31 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew joined site:LAGOS
+2026-12-22 09:48:31 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:48:31 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:48:31 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 92.8628ms - 200
+2026-12-22 09:48:31 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 93.3856ms - 200
+2026-12-22 09:48:32 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:48:32 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:48:32 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 33.5723ms - 200
+2026-12-22 09:48:32 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 34.2487ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 192.6608ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 193.3764ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 119.2769ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 119.5145ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 19.2386ms - 200
+2026-12-22 09:48:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 19.448ms - 200
+2026-12-22 09:48:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:47:08.9179357Z, CurrentUtc=2026-12-22T08:48:46.6962226Z
+2026-12-22 09:48:46 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:47:08. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A47%3A08
+2026-12-22 09:48:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:48:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:48:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 47.3111ms - 200
+2026-12-22 09:48:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 47.7384ms - 200
+2026-12-22 09:48:46 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:47:08
+2026-12-22 09:48:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:49:08 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew attempting to join site:LAGOS
+2026-12-22 09:49:08 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew joined site:LAGOS
+2026-12-22 09:49:08 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew attempting to join site:LAGOS
+2026-12-22 09:49:08 [INF] AttendanceBioAPI.Hubs.AttendanceHub: Client oJu8yusTTFfsVtoBXrJ4ew joined site:LAGOS
+2026-12-22 09:49:08 [INF] AttendanceBioApi.Controllers.AttendanceController: Attendance sites retrieved. Count=1
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:49:08 [INF] AttendanceBioApi.Controllers.AttendanceController: Attendance sites retrieved. Count=1
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 35.6515ms - 200
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 36.8017ms - 200
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/leaves/?*
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 12.0936ms - 200
+2026-12-22 09:49:08 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 12.3014ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 211.3203ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 211.6028ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 279.2297ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 279.4376ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 39.1929ms - 200
+2026-12-22 09:49:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 39.3955ms - 200
+2026-12-22 09:49:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:48:46.6962189Z, CurrentUtc=2026-12-22T08:49:16.7015083Z
+2026-12-22 09:49:16 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:48:46. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A48%3A46
+2026-12-22 09:49:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:49:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:49:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 148.668ms - 200
+2026-12-22 09:49:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 148.8609ms - 200
+2026-12-22 09:49:16 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:48:46
+2026-12-22 09:49:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 228.2091ms - 200
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 228.3567ms - 200
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 154.6611ms - 200
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 154.8403ms - 200
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 28.4876ms - 200
+2026-12-22 09:49:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 28.653ms - 200
+2026-12-22 09:49:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:49:16.7015065Z, CurrentUtc=2026-12-22T08:49:46.6933145Z
+2026-12-22 09:49:46 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:49:16. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A49%3A16
+2026-12-22 09:49:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:49:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:49:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 24.8313ms - 200
+2026-12-22 09:49:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 25.0007ms - 200
+2026-12-22 09:49:46 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:49:16
+2026-12-22 09:49:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 239.0688ms - 200
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 239.3049ms - 200
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 134.6143ms - 200
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 134.7995ms - 200
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 20.9112ms - 200
+2026-12-22 09:50:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 21.1067ms - 200
+2026-12-22 09:50:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:49:46.6933114Z, CurrentUtc=2026-12-22T08:50:16.6980905Z
+2026-12-22 09:50:16 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:49:46. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A49%3A46
+2026-12-22 09:50:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:50:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:50:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 37.093ms - 200
+2026-12-22 09:50:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 37.7952ms - 200
+2026-12-22 09:50:16 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:49:46
+2026-12-22 09:50:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 212.125ms - 200
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 212.4668ms - 200
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 124.3243ms - 200
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 124.4437ms - 200
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 18.5114ms - 200
+2026-12-22 09:50:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 18.631ms - 200
+2026-12-22 09:50:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:50:16.6980866Z, CurrentUtc=2026-12-22T08:50:46.6947195Z
+2026-12-22 09:50:46 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:50:16. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A50%3A16
+2026-12-22 09:50:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:50:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:50:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 33.6952ms - 200
+2026-12-22 09:50:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 34.009ms - 200
+2026-12-22 09:50:46 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:50:16
+2026-12-22 09:50:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 177.5284ms - 200
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 178.0957ms - 200
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 116.8427ms - 200
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 116.9951ms - 200
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 20.0469ms - 200
+2026-12-22 09:51:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 20.1838ms - 200
+2026-12-22 09:51:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:50:46.6947174Z, CurrentUtc=2026-12-22T08:51:16.6881024Z
+2026-12-22 09:51:16 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:50:46. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A50%3A46
+2026-12-22 09:51:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:51:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:51:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 24.1774ms - 200
+2026-12-22 09:51:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 24.377ms - 200
+2026-12-22 09:51:16 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:50:46
+2026-12-22 09:51:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 240.8144ms - 200
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 241.0519ms - 200
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 112.0388ms - 200
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 112.1513ms - 200
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 20.5217ms - 200
+2026-12-22 09:51:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 20.6348ms - 200
+2026-12-22 09:51:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:51:16.6881011Z, CurrentUtc=2026-12-22T08:51:46.7032146Z
+2026-12-22 09:51:46 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:51:16. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A51%3A16
+2026-12-22 09:51:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:51:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:51:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 33.7938ms - 200
+2026-12-22 09:51:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 33.9374ms - 200
+2026-12-22 09:51:46 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:51:16
+2026-12-22 09:51:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 191.1589ms - 200
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 191.5692ms - 200
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 110.4631ms - 200
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 110.5595ms - 200
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 16.516ms - 200
+2026-12-22 09:52:09 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 16.715ms - 200
+2026-12-22 09:52:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:51:46.7032132Z, CurrentUtc=2026-12-22T08:52:16.6939953Z
+2026-12-22 09:52:16 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:51:46. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A51%3A46
+2026-12-22 09:52:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:52:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:52:16 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 50.217ms - 200
+2026-12-22 09:52:16 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 50.3756ms - 200
+2026-12-22 09:52:16 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:51:46
+2026-12-22 09:52:16 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 210.2578ms - 200
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 210.4084ms - 200
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:52:39 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/personnel/api/employees/?*
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 948.7777ms - 200
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 949.0247ms - 200
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/att/api/overtimes/?*
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 30.2603ms - 200
+2026-12-22 09:52:40 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 30.6314ms - 200
+2026-12-22 09:52:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling ZKBio transactions. LastCheckedTime=2026-12-22T08:52:16.6939939Z, CurrentUtc=2026-12-22T08:52:46.6892236Z
+2026-12-22 09:52:46 [INF] AttendanceBioAPI.Service.ZkbioService: Fetching ZKBio transactions from 2026-12-22 08:52:16. URL: http://localhost:8088/iclock/api/transactions/?start_time=2026-12-22%2008%3A52%3A16
+2026-12-22 09:52:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: Start processing HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:52:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Sending HTTP request GET http://localhost:8088/iclock/api/transactions/?*
+2026-12-22 09:52:46 [INF] System.Net.Http.HttpClient.Default.ClientHandler: Received HTTP response headers after 34.3882ms - 200
+2026-12-22 09:52:46 [INF] System.Net.Http.HttpClient.Default.LogicalHandler: End processing HTTP request after 34.5393ms - 200
+2026-12-22 09:52:46 [INF] AttendanceBioAPI.Service.ZkbioService: ZKBio transaction API returned 0 transaction(s) from 2026-12-22 08:52:16
+2026-12-22 09:52:46 [INF] AttendanceBioAPI.Service.AttendancePollerService: Polling returned 0 transaction(s)

@@ -1,5 +1,6 @@
 using AttendanceBioApi.Data;
 using AttendanceBioApi.Data.Database;
+using AttendanceBioApi.Security;
 using AttendanceBioApi.Swagger;
 using AttendanceBioAPI.Data.Auth;
 using AttendanceBioAPI.Data.Common.Filtering;
@@ -15,13 +16,14 @@ using AttendanceBioAPI.Service.Interfaces;
 using AttendanceBioAPI.Service.Security;
 using AttendanceBioAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
+using Serilog.Events;
 using StackExchange.Redis;
 using System.Text;
 using System.Text.Json;
-using Serilog;
-using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<JwtOptions>(
@@ -77,6 +79,22 @@ builder.Services
                 Encoding.UTF8.GetBytes(jwtOptions.Key)),
 
             ClockSkew = TimeSpan.FromSeconds(30)
+        };
+
+        // Browsers cannot set headers on WebSockets, so SignalR sends the token in the query.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) &&
+                    context.HttpContext.Request.Path.StartsWithSegments("/attendance"))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -146,6 +164,8 @@ builder.Services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
 builder.Services.AddScoped<ILeaveTypeService, LeaveTypeService>();
 builder.Services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.IWorkflowRepository, AttendanceBioAPI.Data.Repo.WorkflowRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.IWorkflowService, AttendanceBioAPI.Service.WorkflowService>();
 
 builder.Services.AddSingleton<IAdmsDeviceTracker, AdmsDeviceTracker>();
 builder.Services.AddScoped<IAdmsService, AdmsService>();
@@ -178,6 +198,22 @@ builder.Services.AddScoped<IEmployeeStatusTypeService, EmployeeStatusTypeService
 builder.Services.AddScoped<IEmployeeStatusService, EmployeeStatusService>();
 builder.Services.AddScoped<EmployeeIdGenerator>();
 
+// RBAC
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<IPermissionRepository, PermissionRepository>();
+builder.Services.AddScoped<IPermissionService, PermissionService>();
+
+// Role-based access control (new)
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<ITenantScope, HttpTenantScope>();
+builder.Services.AddScoped<IRolePermissionService, RolePermissionService>();
+builder.Services.AddScoped<IUserAccountService, UserAccountService>();
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+
 builder.Services.AddSingleton<QueryFilterBuilder>();
 
 builder.Services.AddSingleton<AttendancePollerService>();
@@ -197,7 +233,7 @@ builder.Services.AddCors(options =>
         }
         else
         {
-            policy.WithOrigins(dashboardOrigin)
+            policy.WithOrigins(dashboardOrigin.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();

@@ -1,4 +1,6 @@
-﻿using AttendanceBioApi.Common.Responses;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioApi.Common.Responses;
 using AttendanceBioAPI.Data.Models.Request;
 using AttendanceBioAPI.Data.Models.Requests;
 using AttendanceBioAPI.Service.Interfaces;
@@ -43,6 +45,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpPut("profile")]
+    [HasPermission(Permissions.SettingsManage)]
     public async Task<IActionResult> UpdateProfile(
         [FromBody] UpdateCompanyProfileRequest request)
     {
@@ -92,6 +95,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpPut("standard")]
+    [HasPermission(Permissions.SettingsManage)]
     public async Task<IActionResult> UpdateStandard(
         [FromBody] UpdateCompanyStandardRequest request)
     {
@@ -116,6 +120,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpPost("logo")]
+    [HasPermission(Permissions.SettingsManage)]
     public async Task<IActionResult> UploadLogo(IFormFile file)
     {
         if (file == null || file.Length == 0)
@@ -155,6 +160,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpGet("all")]
+    [HasPermission(Permissions.CompaniesManage)]
     public async Task<IActionResult> GetAllCompanies(
     [FromQuery] ListFilterRequest request,
     CancellationToken ct)
@@ -174,6 +180,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpPost("create")]
+    [HasPermission(Permissions.CompaniesManage)]
     public async Task<IActionResult> CreateCompany([FromBody] CreateCompanyRequest request)
     {
         var result = await _service.CreateCompanyAsync(request);

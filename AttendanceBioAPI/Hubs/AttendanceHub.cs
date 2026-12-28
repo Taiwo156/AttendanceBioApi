@@ -1,9 +1,12 @@
 using System.Collections.Concurrent;
 using AttendanceBioApi.Models;
 using Microsoft.AspNetCore.SignalR;
+using AttendanceBioApi.Security;
+using AttendanceBioAPI.Service.Security;
 
 namespace AttendanceBioAPI.Hubs;
 
+[HasPermission(Permissions.AttendanceView)]
 public class AttendanceHub : Hub
 {
     private static readonly ConcurrentDictionary<

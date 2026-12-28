@@ -1,4 +1,6 @@
-﻿using AttendanceBioAPI.Data.Models.Biometric;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioAPI.Data.Models.Biometric;
 using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Data.Database;
 using AttendanceBioApi.Data.Models.Requests;
@@ -44,6 +46,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(Permissions.DevicesView, Permissions.EmployeesManage)]
     public async Task<ActionResult<StatusMessage<IReadOnlyList<BiometricDevice>>>>
     GetAll(
         [FromQuery] ListFilterRequest request,
@@ -88,6 +91,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpGet("{deviceId}")]
+    [HasPermission(Permissions.DevicesView)]
     public async Task<ActionResult<StatusMessage<BiometricDevice>>>
         GetById(
             string deviceId,
@@ -138,6 +142,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<ActionResult<StatusMessage<BiometricDevice>>>
         Create(
             [FromBody] BiometricDeviceRequest request,
@@ -235,6 +240,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPut("{deviceId}")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<ActionResult<StatusMessage<object>>> Update(string deviceId, [FromBody] BiometricDeviceRequest request, CancellationToken cancellationToken)
     {
         try
@@ -324,6 +330,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpDelete("{deviceId}")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<ActionResult<StatusMessage<object>>>
         Delete(
             string deviceId,
@@ -375,6 +382,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("{deviceId}/test-connection")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<ActionResult<StatusMessage<object>>>
     TestConnection(string deviceId, [FromServices] IBiometricDeviceFactory deviceFactory, CancellationToken cancellationToken)
     {
@@ -458,6 +466,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("test-connection")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<ActionResult<StatusMessage<object>>>
     TestConnectionBeforeSave([FromBody] BiometricDeviceRequest request, [FromServices] IBiometricDeviceFactory deviceFactory, CancellationToken cancellationToken)
     {
@@ -605,6 +614,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("{deviceId}/test-attendance")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<IActionResult> TestAttendance(
     string deviceId,
     CancellationToken cancellationToken)
@@ -666,6 +676,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpGet("sync-status")]
+    [HasPermission(Permissions.DevicesView)]
     public async Task<ActionResult<IReadOnlyCollection<DeviceSyncStatus>>> GetSyncStatus([FromQuery] ListFilterRequest request,
        CancellationToken cancellationToken)
     {
@@ -701,6 +712,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("{deviceId}/sync")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<IActionResult> SyncDevice(
         [FromRoute] string deviceId,
         CancellationToken cancellationToken)
@@ -750,6 +762,7 @@ public class DevicesController : ControllerBase
 
 
     [HttpGet("{deviceId}/users")]
+    [HasPermission(Permissions.DevicesView, Permissions.EmployeesManage)]
     public async Task<ActionResult<StatusMessage<object>>> GetRegisteredUsers(
         string deviceId,
         CancellationToken cancellationToken)
@@ -928,6 +941,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("{deviceId}/push-employees")]
+    [HasPermission(Permissions.DevicesManage, Permissions.EmployeesManage)]
     public async Task<IActionResult> PushEmployees(
     string deviceId,
     [FromBody] PushEmployeesRequest? request,
@@ -1073,6 +1087,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost("{deviceId}/clear-employees")]
+    [HasPermission(Permissions.DevicesManage)]
     public async Task<IActionResult> ClearEmployees(
         string deviceId,
         CancellationToken cancellationToken)
@@ -1130,6 +1145,7 @@ public class DevicesController : ControllerBase
 
 
     [HttpPost("test-push-serial")]
+    [HasPermission(Permissions.DevicesManage)]
     public IActionResult TestPushSerial(
     [FromQuery] string serialNumber,
     [FromServices] IAdmsDeviceTracker deviceTracker)
@@ -1164,6 +1180,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpGet("{deviceId}/push-candidates")]
+    [HasPermission(Permissions.DevicesManage, Permissions.EmployeesManage)]
     public async Task<ActionResult<StatusMessage<object>>> GetPushCandidates(
     string deviceId,
     CancellationToken cancellationToken)

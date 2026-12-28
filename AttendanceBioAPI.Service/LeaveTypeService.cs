@@ -1,4 +1,4 @@
-﻿using AttendanceBioApi.Models;
+using AttendanceBioApi.Models;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Common.Filtering;
 using AttendanceBioAPI.Data.Interfaces;
@@ -76,7 +76,8 @@ public class LeaveTypeService : ILeaveTypeService
             LeaveGender = request.LeaveGender,
             PayTypeID = request.PayTypeID,
             CarryOver = request.CarryOver,
-            ActiveYN = request.ActiveYN
+            ActiveYN = request.ActiveYN,
+            ExcludeWeekends = request.ExcludeWeekends
         };
 
         var created = await _repository.CreateAsync(lt);
@@ -111,6 +112,7 @@ public class LeaveTypeService : ILeaveTypeService
         existing.PayTypeID = request.PayTypeID;
         existing.CarryOver = request.CarryOver;
         existing.ActiveYN = request.ActiveYN;
+        existing.ExcludeWeekends = request.ExcludeWeekends;
 
         await _repository.UpdateAsync(existing);
         return (true, "Leave type updated successfully.");

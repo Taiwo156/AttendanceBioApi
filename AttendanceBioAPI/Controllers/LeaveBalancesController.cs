@@ -1,4 +1,6 @@
-﻿using AttendanceBioApi.Common.Responses;
+﻿using AttendanceBioAPI.Service.Security;
+using AttendanceBioApi.Security;
+using AttendanceBioApi.Common.Responses;
 using AttendanceBioApi.Models.Requests;
 using AttendanceBioAPI.Data.Models.Requests;
 using AttendanceBioAPI.Service.Interfaces;
@@ -20,6 +22,7 @@ public class LeaveBalancesController : ControllerBase
     }
 
     [HttpGet("report")]
+    [HasPermission(Permissions.LeaveView)]
     public async Task<IActionResult> GetReport(
         [FromQuery] ListFilterRequest request,
         [FromQuery] int year,
@@ -42,8 +45,10 @@ public class LeaveBalancesController : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(Permissions.LeaveView, Permissions.LeaveSelf)]
     public async Task<IActionResult> GetForEmployee(
         [FromQuery] string employeeId,
+        [FromServices] IPermissionService permissions,
         [FromQuery] int year,
         CancellationToken cancellationToken)
     {
@@ -55,6 +60,14 @@ public class LeaveBalancesController : ControllerBase
                 Message = "employeeId is required.",
                 Data = null
             });
+
+        var isOwn = string.Equals(employeeId, User.FindFirst("username")?.Value, StringComparison.OrdinalIgnoreCase);
+        if (!isOwn)
+        {
+            var granted = await permissions.GetUserPermissionsAsync(User, cancellationToken);
+            if (!granted.Contains(Permissions.All) && !granted.Contains(Permissions.LeaveView))
+                return Forbid();
+        }
 
         if (year <= 0) year = DateTime.UtcNow.Year;
 

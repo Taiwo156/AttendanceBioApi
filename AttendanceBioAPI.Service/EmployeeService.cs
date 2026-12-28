@@ -13,13 +13,16 @@ public class EmployeeService : IEmployeeService
 {
     private readonly IEmployeeRepository _repository;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IUserAccountService _accounts;
 
     public EmployeeService(
         IEmployeeRepository repository,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        IUserAccountService accounts)
     {
         _repository = repository;
         _currentUserService = currentUserService;
+        _accounts = accounts;
     }
 
     public async Task<QueryFilterResult<Employee>> GetAllAsync(
@@ -115,7 +118,7 @@ public class EmployeeService : IEmployeeService
 
         var created = await _repository.CreateAsync(employee);
         if (!created)
-            return (false, "An employee with this ID already exists.", null);
+            return (false, "An employee or user account with this ID already exists.", null);
 
         return (true, "Employee created successfully.", employee.EmployeeId);
     }
@@ -212,6 +215,11 @@ public class EmployeeService : IEmployeeService
                 return (false, "Line manager must be an active employee.");
         }
 
+        var blocked = await _accounts.CheckEmployeeChangeAsync(
+            employee.EmployeeId, deleting: false, stillActive: employee.ActiveYN == true);
+        if (blocked != null)
+            return (false, blocked);
+
         await _repository.UpdateAsync(employee);
 
         return (true, "Employee updated successfully.");
@@ -227,6 +235,10 @@ public class EmployeeService : IEmployeeService
 
         if (!exists)
             return (false, "Employee not found.");
+
+        var blocked = await _accounts.CheckEmployeeChangeAsync(employeeId, deleting: true, stillActive: false);
+        if (blocked != null)
+            return (false, blocked);
 
         await _repository.DeleteAsync(
             _currentUserService.CompanyId,
