@@ -142,6 +142,40 @@ public class WorkflowRepository : IWorkflowRepository
             new { tenant.CompanyId, tenant.DivisionId, tenant.DepartmentId, RequestType = requestType, RequestId = requestId });
     }
 
+    public async Task<IReadOnlySet<string>> GetSameAsAsync(Tenant tenant, string name)
+    {
+        using var connection = _factory.Create();
+
+        var names = await connection.QueryAsync<string?>($"""
+            DECLARE @People TABLE (Name nvarchar(100));
+            INSERT INTO @People VALUES (@Name);
+            INSERT INTO @People
+            SELECT v.Name FROM dbo.PayrollEmployees e
+            CROSS APPLY (VALUES (e.EmployeeID), (e.EmployeeUserName)) v(Name)
+            WHERE e.CompanyID = @CompanyId AND e.DivisionID = @DivisionId AND e.DepartmentID = @DepartmentId
+              AND (e.EmployeeID = @Name OR e.EmployeeUserName = @Name);
+            SELECT Name FROM @People
+            UNION
+            SELECT CAST(u.Id AS nvarchar(100)) FROM dbo.Users u
+            WHERE u.CompanyID = @CompanyId AND u.DivisionID = @DivisionId AND u.DepartmentID = @DepartmentId
+              AND u.Username IN (SELECT Name FROM @People);
+            """, new { tenant.CompanyId, tenant.DivisionId, tenant.DepartmentId, Name = name });
+
+        return names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<string> GetEmployeeIdAsync(Tenant tenant, string username)
+    {
+        using var connection = _factory.Create();
+
+        return await connection.ExecuteScalarAsync<string?>($"""
+            SELECT TOP 1 EmployeeID FROM dbo.PayrollEmployees
+            WHERE {InTenant} AND (EmployeeID = @Name OR EmployeeUserName = @Name)
+            ORDER BY CASE WHEN EmployeeID = @Name THEN 0 ELSE 1 END
+            """, new { tenant.CompanyId, tenant.DivisionId, tenant.DepartmentId, Name = username }) ?? username;
+    }
+
     public async Task<IReadOnlyList<ApproverLogin>> GetActiveLoginsAsync(Tenant tenant)
     {
         using var connection = _factory.Create();
@@ -154,6 +188,19 @@ public class WorkflowRepository : IWorkflowRepository
             WHERE {InTenant} AND Active = 1
             ORDER BY Name
             """, tenant)).ToList();
+    }
+
+    public async Task<IReadOnlyList<string>> GetRoleIdsWithPermissionAsync(Tenant tenant, string permission)
+    {
+        using var connection = _factory.Create();
+
+        return (await connection.QueryAsync<string>("""
+            SELECT DISTINCT CAST(p.RoleId AS nvarchar(20))
+            FROM dbo.RoleAccessPermission p
+            INNER JOIN dbo.MainMenu m ON m.MenuId = p.MenuId AND m.Controller = 'AttendanceBio'
+            WHERE p.CompanyID = @CompanyId AND p.DivisionID = @DivisionId AND p.DepartmentID = @DepartmentId
+              AND m.Action = @Permission
+            """, new { tenant.CompanyId, tenant.DivisionId, tenant.DepartmentId, Permission = permission })).ToList();
     }
 
     public async Task<IReadOnlyList<ApproverRole>> GetRolesAsync(Tenant tenant)

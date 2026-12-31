@@ -87,8 +87,15 @@ public class PermissionService : IPermissionService
             }
 
             var (c, d, dep) = GetScope(user);
-            var key = CacheKey(c, d, dep, username);
 
+            // A role decides what its holder can do. The old AccessPermissions flags default to "on",
+            // so they would hand a restricted role everything. They apply only to users without a role.
+            // Not cached, so that changes apply immediately. A read error grants nothing.
+            var fromRole = await _roleRepository.GetActiveRolePermissionsAsync(c, username, ct);
+            if (fromRole.Count > 0)
+                return fromRole;
+
+            var key = CacheKey(c, d, dep, username);
             if (!_cache.TryGetValue<IReadOnlySet<string>>(key, out var legacy) || legacy is null)
             {
                 var columns = await _repository.GetAccessColumnsForUserAsync(
@@ -101,20 +108,7 @@ public class PermissionService : IPermissionService
                 _cache.Set(key, legacy, CacheDuration);
             }
 
-            // Effective access = legacy AccessPermissions flags + assigned roles.
-            // Role permissions are not cached so that changes apply immediately.
-            var set = new HashSet<string>(legacy, StringComparer.OrdinalIgnoreCase);
-
-            try
-            {
-                set.UnionWith(await _roleRepository.GetActiveRolePermissionsAsync(c, username, ct));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Could not read role permissions for user {Username}.", username);
-            }
-
-            return set;
+            return legacy;
         }
         catch (ArgumentException ex)
         {

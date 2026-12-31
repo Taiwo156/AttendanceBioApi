@@ -21,5 +21,15 @@ public interface IWorkflowRepository
     Task SkipPendingAsync(Tenant tenant, string requestType, string requestId);
 
     Task<IReadOnlyList<ApproverLogin>> GetActiveLoginsAsync(Tenant tenant);
+
+    /// <summary>
+    /// Every name one person goes by: the given one, their employee ID, their login name and their user key.
+    /// A login is not always the employee ID, so "is this me?" must be asked of all of them.
+    /// </summary>
+    Task<IReadOnlySet<string>> GetSameAsAsync(Tenant tenant, string name);
+
+    /// <summary>The employee record behind a login, or the login name itself when there is none.</summary>
+    Task<string> GetEmployeeIdAsync(Tenant tenant, string username);
     Task<IReadOnlyList<ApproverRole>> GetRolesAsync(Tenant tenant);
+    Task<IReadOnlyList<string>> GetRoleIdsWithPermissionAsync(Tenant tenant, string permission);
 }

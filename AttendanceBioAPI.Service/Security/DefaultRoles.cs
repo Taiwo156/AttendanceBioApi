@@ -17,39 +17,47 @@ public static class DefaultRoles
         {
             Permissions.AttendanceView, Permissions.ReportsView,
             Permissions.EmployeesView, Permissions.EmployeesManage,
-            Permissions.LeaveView, Permissions.LeaveManage, Permissions.LeaveSelf
+            Permissions.LeaveView, Permissions.LeaveManage, Permissions.LeaveSelf, Permissions.LoansRequest
         }),
 
         new("Line Manager", 40, "Sees the team and decides leave for direct reports.", new[]
         {
             Permissions.AttendanceView, Permissions.ReportsView,
             Permissions.EmployeesView,
-            Permissions.LeaveView, Permissions.LeaveApprove, Permissions.LeaveSelf
+            Permissions.LeaveView, Permissions.LeaveApprove, Permissions.LeaveSelf, Permissions.LoansRequest
         }),
 
-        new("Finance Manager", 60, "Reviews attendance, employees and leave for payroll.", new[]
+        new("Finance Manager", 60, "Runs payroll: salaries, with attendance and leave to hand.", new[]
         {
             Permissions.AttendanceView, Permissions.ReportsView,
             Permissions.EmployeesView, Permissions.LeaveView,
-            Permissions.LeaveSelf
+            Permissions.LeaveSelf, Permissions.PayrollView, Permissions.PayrollManage,
+            Permissions.PayrollApprove, Permissions.PayrollConfigure,
+            Permissions.LoansView, Permissions.LoansRequest, Permissions.LoansManage, Permissions.LoansApprove
+        }),
+
+        new("Payroll Officer", 50, "Prepares salaries and payroll runs for approval.", new[]
+        {
+            Permissions.PayrollView, Permissions.PayrollManage, Permissions.LeaveSelf,
+            Permissions.LoansView, Permissions.LoansRequest, Permissions.LoansManage
         }),
 
         new("Employee", 10, "Self-service: own leave only.", new[]
         {
-            Permissions.LeaveSelf
+            Permissions.LeaveSelf, Permissions.LoansRequest
         }),
 
         new("IT Administrator", 55, "Manages biometric devices.", new[]
         {
             Permissions.AttendanceView, Permissions.EmployeesView,
-            Permissions.DevicesView, Permissions.DevicesManage, Permissions.LeaveSelf
+            Permissions.DevicesView, Permissions.DevicesManage, Permissions.LeaveSelf, Permissions.LoansRequest
         }),
 
         new("Auditor", 30, "Read-only access.", new[]
         {
             Permissions.AttendanceView, Permissions.ReportsView,
             Permissions.EmployeesView, Permissions.DevicesView,
-            Permissions.LeaveView
+            Permissions.LeaveView, Permissions.LoansView, Permissions.LoansRequest
         })
     };
 }

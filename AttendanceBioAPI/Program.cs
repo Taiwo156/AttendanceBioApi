@@ -167,6 +167,20 @@ builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.IWorkflowRepository, AttendanceBioAPI.Data.Repo.WorkflowRepository>();
 builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.IWorkflowService, AttendanceBioAPI.Service.WorkflowService>();
 
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.ISalaryRepository, AttendanceBioAPI.Data.Repo.SalaryRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.IPaymentDetailsRepository, AttendanceBioAPI.Data.Repo.PaymentDetailsRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.ILoanRepository, AttendanceBioAPI.Data.Repo.LoanRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.ISalaryService, AttendanceBioAPI.Service.SalaryService>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.IPaymentDetailsService, AttendanceBioAPI.Service.PaymentDetailsService>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.ILoanService, AttendanceBioAPI.Service.LoanService>();
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.INotificationRepository, AttendanceBioAPI.Data.Repo.NotificationRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.INotificationService, AttendanceBioAPI.Service.NotificationService>();
+
+builder.Services.AddScoped<AttendanceBioAPI.Data.Interfaces.IPayrollRunRepository, AttendanceBioAPI.Data.Repo.PayrollRunRepository>();
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.IPayrollRunService, AttendanceBioAPI.Service.PayrollRunService>();
+
+builder.Services.AddScoped<AttendanceBioAPI.Service.Interfaces.IPayrollReportService, AttendanceBioAPI.Service.PayrollReportService>();
+
 builder.Services.AddSingleton<IAdmsDeviceTracker, AdmsDeviceTracker>();
 builder.Services.AddScoped<IAdmsService, AdmsService>();
 

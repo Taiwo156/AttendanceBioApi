@@ -108,7 +108,7 @@ public class WorkflowService : IWorkflowService
             {
                 var direct = Login(context, manager);
                 leave.WaitingFor = direct?.Name ?? "HR";
-                leave.CanDecide = !Same(leave.EmployeeId, _current.Username) &&
+                leave.CanDecide = !Involved(context, leave) &&
                     (context.ManagesLeave || (context.ApprovesLeave && Same(manager, _current.Username)));
                 continue;
             }
@@ -116,7 +116,7 @@ public class WorkflowService : IWorkflowService
             var approver = Resolve(context, current.ApproverType, current.ApproverValue, leave.EmployeeId, manager);
             var position = all.Count > 1 ? $" (step {current.StepNo} of {all.Count})" : "";
             leave.WaitingFor = approver.Label + position;
-            leave.CanDecide = approver.CanDecide;
+            leave.CanDecide = approver.CanDecide && !Involved(context, leave);
         }
     }
 
@@ -152,10 +152,10 @@ public class WorkflowService : IWorkflowService
         if (current is null)
             return new(StepOutcome.NoWorkflow, string.Empty);
 
-        if (Same(leave.EmployeeId, _current.Username))
-            return new(StepOutcome.Refused, "You cannot approve or reject your own leave.");
-
         var context = await LoadContextAsync();
+        if (Involved(context, leave))
+            return new(StepOutcome.Refused, "You cannot approve or reject leave that is yours or that you requested.");
+
         var manager = await LineManagerAsync(context, leave.EmployeeId);
         var approver = Resolve(context, current.ApproverType, current.ApproverValue, leave.EmployeeId, manager);
 
@@ -186,7 +186,8 @@ public class WorkflowService : IWorkflowService
         IReadOnlyList<ApproverRole> Roles,
         bool IsFullAdmin,
         bool ManagesLeave,
-        bool ApprovesLeave)
+        bool ApprovesLeave,
+        IReadOnlySet<string> Me)
     {
         public Dictionary<string, string?> Managers { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
@@ -201,7 +202,8 @@ public class WorkflowService : IWorkflowService
             await _repository.GetRolesAsync(Tenant),
             full,
             full || granted.Contains(Permissions.LeaveManage),
-            full || granted.Contains(Permissions.LeaveApprove));
+            full || granted.Contains(Permissions.LeaveApprove),
+            await _repository.GetSameAsAsync(Tenant, _current.Username));
     }
 
     private async Task<string?> LineManagerAsync(Context context, string employeeId)
@@ -210,11 +212,24 @@ public class WorkflowService : IWorkflowService
         {
             var employee = await _employees.GetByIdAsync(
                 _current.CompanyId, _current.DivisionId, _current.DepartmentId, employeeId);
-            context.Managers[employeeId] = manager = employee?.LineManagerEmployeeId;
+            manager = employee?.LineManagerEmployeeId;
+
+            // The manager is stored by employee ID, which may not be their login name.
+            if (manager is not null && Login(context, manager) is null)
+            {
+                var names = await _repository.GetSameAsAsync(Tenant, manager);
+                manager = context.Logins.FirstOrDefault(u => names.Contains(u.Username))?.Username ?? manager;
+            }
+
+            context.Managers[employeeId] = manager;
         }
 
         return manager;
     }
+
+    /// <summary>Whether the signed-in user is the person on leave or whoever entered the request.</summary>
+    private static bool Involved(Context context, LeaveRequest leave) =>
+        context.Me.Contains(leave.EmployeeId) || (leave.RequestedBy is not null && context.Me.Contains(leave.RequestedBy));
 
     private static ApproverLogin? Login(Context context, string? username) =>
         context.Logins.FirstOrDefault(u => Same(u.Username, username));
@@ -246,7 +261,7 @@ public class WorkflowService : IWorkflowService
             ? able.Any(u => Same(u.Username, _current.Username))
             : context.ManagesLeave;
 
-        return (label, !Same(requester, _current.Username) && (mine || context.IsFullAdmin));
+        return (label, !context.Me.Contains(requester) && (mine || context.IsFullAdmin));
     }
 
     private static bool Same(string? a, string? b) =>

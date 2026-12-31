@@ -15,8 +15,52 @@ namespace AttendanceBioApi.Controllers;
 public class WorkflowsController : ControllerBase
 {
     private readonly IWorkflowService _service;
+    private readonly ISalaryService _salaries;
 
-    public WorkflowsController(IWorkflowService service) => _service = service;
+    private readonly IPayrollRunService _payroll;
+
+    public WorkflowsController(IWorkflowService service, ISalaryService salaries, IPayrollRunService payroll)
+    {
+        _payroll = payroll;
+        _service = service;
+        _salaries = salaries;
+    }
+
+    [HttpGet("payroll")]
+    public async Task<IActionResult> GetPayroll() =>
+        Ok(Success(await _payroll.GetApprovalStepsAsync(), "Workflow retrieved."));
+
+    [HttpPut("payroll")]
+    public async Task<IActionResult> SavePayroll([FromBody] SaveWorkflowRequest request)
+    {
+        try
+        {
+            await _payroll.SaveApprovalStepsAsync(request.Steps);
+            return Ok(Success(null, "Workflow saved."));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new StatusMessage<object> { Status = "Failed", Code = "400", Message = ex.Message });
+        }
+    }
+
+    [HttpGet("salary")]
+    public async Task<IActionResult> GetSalary() =>
+        Ok(Success(await _salaries.GetApprovalStepsAsync(), "Workflow retrieved."));
+
+    [HttpPut("salary")]
+    public async Task<IActionResult> SaveSalary([FromBody] SaveWorkflowRequest request)
+    {
+        try
+        {
+            await _salaries.SaveApprovalStepsAsync(request.Steps);
+            return Ok(Success(null, "Workflow saved."));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new StatusMessage<object> { Status = "Failed", Code = "400", Message = ex.Message });
+        }
+    }
 
     [HttpGet("leave")]
     public async Task<IActionResult> GetLeave() => Ok(Success(await _service.GetLeaveStepsAsync(), "Workflow retrieved."));

@@ -13,6 +13,7 @@ namespace AttendanceBioAPI.Service;
 
 public class LeaveRequestService : ILeaveRequestService
 {
+    private readonly AttendanceBioAPI.Data.Interfaces.IWorkflowRepository _people;
     private readonly ILeaveRequestRepository _repository;
     private readonly ILeaveTypeRepository _leaveTypeRepository;
     private readonly IEmployeeRepository _employeeRepository;
@@ -31,8 +32,10 @@ public class LeaveRequestService : ILeaveRequestService
         ILeaveBalanceRepository balanceRepository,
         IPermissionService permissions,
         IHttpContextAccessor httpContextAccessor,
-        IWorkflowService workflow)
+        IWorkflowService workflow,
+        AttendanceBioAPI.Data.Interfaces.IWorkflowRepository people)
     {
+        _people = people;
         _workflow = workflow;
         _permissions = permissions;
         _httpContextAccessor = httpContextAccessor;
@@ -51,7 +54,8 @@ public class LeaveRequestService : ILeaveRequestService
             _currentUserService.DivisionId,
             _currentUserService.DepartmentId,
             request,
-            await HasAnyAsync(Permissions.LeaveView, Permissions.LeaveManage) ? null : _currentUserService.Username,
+            await HasAnyAsync(Permissions.LeaveView, Permissions.LeaveManage)
+                ? null : await _people.GetEmployeeIdAsync(Tenant, _currentUserService.Username),
             ct);
 
         await _workflow.DescribeAsync(result.Items.ToList());
@@ -83,7 +87,7 @@ public class LeaveRequestService : ILeaveRequestService
             _currentUserService.DepartmentId,
             requestId);
 
-        if (leave is null || IsOwn(leave.EmployeeId))
+        if (leave is null || await IsOwnAsync(leave.EmployeeId))
             return leave;
 
         return await HasAnyAsync(Permissions.LeaveView, Permissions.LeaveManage) || await _workflow.IsApproverAsync(leave)
@@ -97,7 +101,7 @@ public class LeaveRequestService : ILeaveRequestService
         if (string.IsNullOrWhiteSpace(request.EmployeeId))
             return (false, "Employee is required.", null);
 
-        if (!IsOwn(request.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
+        if (!await IsOwnAsync(request.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
             return (false, "You can only request leave for yourself.", null);
 
         if (string.IsNullOrWhiteSpace(request.LeaveType))
@@ -215,7 +219,7 @@ public class LeaveRequestService : ILeaveRequestService
         if (existing is null)
             return (false, "Leave request not found.");
 
-        if (!IsOwn(existing.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
+        if (!await IsOwnAsync(existing.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
             return (false, "You can only edit your own leave.");
 
         if (existing.Status != "Pending")
@@ -383,7 +387,7 @@ public class LeaveRequestService : ILeaveRequestService
         if (existing is null)
             return (false, "Leave request not found.");
 
-        if (!IsOwn(existing.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
+        if (!await IsOwnAsync(existing.EmployeeId) && !await HasAnyAsync(Permissions.LeaveManage))
             return (false, "You can only cancel your own leave.");
 
         if (existing.Status != "Pending")
@@ -442,8 +446,13 @@ public class LeaveRequestService : ILeaveRequestService
         }
     }
 
-    private bool IsOwn(string? employeeId) =>
-        string.Equals(employeeId, _currentUserService.Username, StringComparison.OrdinalIgnoreCase);
+    private Tenant Tenant => new(
+        _currentUserService.CompanyId, _currentUserService.DivisionId, _currentUserService.DepartmentId);
+
+    private Task<IReadOnlySet<string>> MeAsync() => _people.GetSameAsAsync(Tenant, _currentUserService.Username);
+
+    private async Task<bool> IsOwnAsync(string? employeeId) =>
+        employeeId is not null && (await MeAsync()).Contains(employeeId);
 
     private async Task<bool> HasAnyAsync(params string[] permissions)
     {
@@ -456,10 +465,10 @@ public class LeaveRequestService : ILeaveRequestService
     private async Task<string?> CheckCanDecideAsync(LeaveRequest leave)
     {
         // Usernames are matched to employee IDs, as in the access-control tables.
-        var username = _currentUserService.Username;
+        var me = await MeAsync();
 
-        if (string.Equals(leave.EmployeeId, username, StringComparison.OrdinalIgnoreCase))
-            return "You cannot approve or reject your own leave.";
+        if (me.Contains(leave.EmployeeId) || (leave.RequestedBy is not null && me.Contains(leave.RequestedBy)))
+            return "You cannot approve or reject leave that is yours or that you requested.";
 
         if (await HasAnyAsync(Permissions.LeaveManage))
             return null;
@@ -473,7 +482,7 @@ public class LeaveRequestService : ILeaveRequestService
             _currentUserService.DepartmentId,
             leave.EmployeeId);
 
-        return string.Equals(employee?.LineManagerEmployeeId, username, StringComparison.OrdinalIgnoreCase)
+        return employee?.LineManagerEmployeeId is { } manager && me.Contains(manager)
             ? null
             : "You can only approve or reject leave for your direct reports.";
     }
